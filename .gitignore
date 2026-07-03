@@ -1,0 +1,17 @@
+# Local Environment Files (Secrets)
+.env
+.env.local
+*.env
+
+# Python Virtual Environments
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+
+# Node Modules & Frontend Build outputs
+frontend/node_modules/
+frontend/dist/
+
+# OS Specific junk
+.DS_Store
+Thumbs.db
