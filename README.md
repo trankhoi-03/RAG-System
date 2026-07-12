@@ -1,16 +1,292 @@
-Enterprise Knowledge Explorer (High-Precision RAG System)A production-grade Retrieval-Augmented Generation (RAG) architecture built to handle general knowledge query processing at scale. This project bypasses the limitations of vanilla semantic vector search by introducing a decoupled offline/online pipeline, database-level metadata filtering, and an independent local Cross-Encoder reranking model for high-precision context retrieval.🏗️ System Architecture & Engineering ChoicesThe system is separated into two decoupled operational flows to maximize sub-second query execution latency:1. Offline Ingestion Pipeline (Data Engineering Layer)Memory-Safe Streaming Ingestion: Utilizes Hugging Face Dataset streaming (streaming=True) to process massive data (Wikipedia dump) row-by-row into memory on-the-fly, entirely bypassing local disk capacity limitations (as captured during execution in image_626c00.png).Vector Vectorization & Bulk Inserts: Text is split using a RecursiveCharacterTextSplitter (chunk size: 800, overlap: 100) and embedded simultaneously using a local all-MiniLM-L6-v2 transformer model. Chunks are batched and bulk-inserted into PostgreSQL using execute_values to compress network load.2. Online Retrieval Engine (AI Orchestration Layer)Metadata Pre-Filtering: Implements strict database-level query routing (WHERE category = %s) over PostgreSQL 17 utilizing the pgvector spatial distance extension (<=>). This screens millions of unneeded vectors prior to spatial distance math execution.Cross-Encoder Reranking Gatekeeper: The system pulls the top 15 broad candidate text vectors from the DB and feeds them alongside the query into a local mixedbread-ai/mxbai-rerank-xsmall-v1 model to grade absolute relevance, filtering out any context failing to meet the RELEVANCE_THRESHOLD.Deterministic Guardrails: Implements zero-temperature completion structures backed by strict prompt constraints via Groq (llama3-8b-8192) to guarantee that if zero relevant context passes the reranker, the LLM safely defaults to an informative fallback string rather than hallucinating facts.🛠️ Technology StackBackend Framework: Python, FastAPI, Uvicorn, PydanticFrontend Dashboard: React.js, Vite, Lucide-ReactDatabase Engine: PostgreSQL 17 + pgvector extensionMachine Learning Models: Hugging Face sentence-transformers (all-MiniLM-L6-v2, mxbai-rerank-xsmall-v1)Inference Pipeline: Groq SDK (LLaMA 3 8B Orchestration)📁 Project Directory LayoutThe workspace is organized into a clean, decoupled full-stack layout as illustrated in image_0b8f39.png:RAG/
+# Enterprise Knowledge Explorer
+
+> A production-grade **Retrieval-Augmented Generation (RAG)** system designed for scalable knowledge retrieval. The system combines **PostgreSQL + pgvector**, **Cross-Encoder reranking**, and **deterministic LLM prompting** to deliver high-precision responses while minimizing hallucinations.
+
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
+![pgvector](https://img.shields.io/badge/pgvector-Vector%20Search-orange)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+---
+
+# Highlights
+
+* Production-style Retrieval-Augmented Generation (RAG) architecture
+* Memory-safe streaming ingestion for large-scale datasets
+* PostgreSQL + pgvector vector database
+* Database-level metadata filtering
+* Cross-Encoder reranking for high-precision retrieval
+* Deterministic LLM prompting with hallucination guardrails
+* Modular FastAPI + React architecture
+
+---
+
+# Demo
+
+> 🚧 Architecture diagram and UI screenshots are currently being prepared.
+
+The application currently supports:
+
+* Semantic document retrieval
+* Metadata-aware search
+* Cross-Encoder reranking
+* LLM-powered answer generation
+* Source attribution
+* REST API integration
+
+---
+
+# Why This Project?
+
+Traditional RAG systems frequently rely solely on semantic vector search, which often retrieves documents that are semantically similar but not necessarily the most relevant.
+
+This project explores how modern production RAG systems improve retrieval quality through a multi-stage retrieval pipeline. Rather than depending exclusively on embedding similarity, the system combines:
+
+* Offline document preprocessing
+* Metadata-aware filtering
+* Approximate nearest neighbor search
+* Cross-Encoder reranking
+* Deterministic LLM prompting
+
+The objective is to improve retrieval precision while maintaining low query latency and reducing hallucinated responses.
+
+---
+
+# System Architecture
+
+The system follows a decoupled architecture consisting of two independent pipelines:
+
+1. **Offline Ingestion Pipeline**
+2. **Online Retrieval Pipeline**
+
+```mermaid
+flowchart LR
+
+A[Wikipedia Dataset]
+-->B[Streaming Loader]
+
+B
+-->C[Document Chunking]
+
+C
+-->D[Sentence Embedding]
+
+D
+-->E[(PostgreSQL + pgvector)]
+
+User
+-->F[Metadata Filter]
+
+F
+-->G[Vector Search]
+
+G
+-->H[Cross Encoder Reranker]
+
+H
+-->I[LLaMA 3 8B]
+
+I
+-->J[Final Answer]
+```
+
+Separating offline preprocessing from online inference allows the system to perform computationally expensive embedding generation only once while keeping query execution lightweight and responsive.
+
+---
+
+# Retrieval Pipeline
+
+```
+User Question
+      │
+      ▼
+Metadata Filtering
+      │
+      ▼
+Top-15 Vector Search
+      │
+      ▼
+Cross-Encoder Reranking
+      │
+      ▼
+Relevant Context Selection
+      │
+      ▼
+Prompt Assembly
+      │
+      ▼
+LLaMA 3 8B
+      │
+      ▼
+Final Response
+```
+
+---
+
+# Key Engineering Decisions
+
+## Why PostgreSQL + pgvector?
+
+Instead of relying on dedicated vector databases such as ChromaDB or FAISS, PostgreSQL was selected because it provides:
+
+* ACID-compliant storage
+* SQL querying capabilities
+* Metadata filtering
+* Easier production deployment
+* Mature indexing support through pgvector
+
+This allows structured filtering and vector search to coexist within a single database.
+
+---
+
+## Why Streaming Ingestion?
+
+Wikipedia datasets are too large to load entirely into memory.
+
+Using Hugging Face Dataset Streaming (`streaming=True`) enables the system to process documents sequentially without exhausting RAM or requiring large temporary storage.
+
+---
+
+## Why Recursive Character Chunking?
+
+Large documents exceed transformer token limits.
+
+Each document is divided into overlapping chunks using:
+
+* Chunk Size: **800**
+* Chunk Overlap: **100**
+
+This preserves contextual continuity while maintaining embedding quality.
+
+---
+
+## Why Metadata Filtering?
+
+Before vector similarity search, PostgreSQL filters documents by category:
+
+```sql
+WHERE category = %s
+```
+
+Filtering first dramatically reduces the number of vectors that must participate in cosine similarity computation, improving retrieval latency.
+
+---
+
+## Why Cross-Encoder Reranking?
+
+Embedding similarity provides efficient candidate retrieval but does not always produce the most relevant ranking.
+
+A local Cross-Encoder (`mixedbread-ai/mxbai-rerank-xsmall-v1`) independently evaluates each:
+
+```
+(Query, Document)
+```
+
+pair to generate an absolute relevance score.
+
+Only documents exceeding the configured relevance threshold are forwarded to the language model.
+
+---
+
+## Why Deterministic Prompting?
+
+Large language models may hallucinate when supplied with weak or irrelevant context.
+
+To improve reliability, the system uses:
+
+* Temperature = 0
+* Strict prompt instructions
+* Explicit fallback behavior
+
+If no document passes the reranking threshold, the assistant returns an informative fallback response instead of generating unsupported information.
+
+---
+
+# Offline Ingestion Pipeline
+
+The offline pipeline prepares the knowledge base before user queries are served.
+
+### Streaming Dataset
+
+Wikipedia articles are streamed directly from Hugging Face datasets.
+
+### Document Chunking
+
+Each article is divided into overlapping chunks using `RecursiveCharacterTextSplitter`.
+
+### Embedding Generation
+
+Each chunk is encoded using:
+
+```
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+### Bulk Database Insertion
+
+Embeddings are inserted into PostgreSQL using `execute_values`, significantly reducing insertion overhead compared to row-by-row operations.
+
+---
+
+# Online Retrieval Pipeline
+
+When a user submits a question:
+
+1. Metadata filtering narrows the search space.
+2. PostgreSQL retrieves the Top-15 nearest vectors.
+3. Cross-Encoder reranks retrieved candidates.
+4. Only highly relevant contexts are selected.
+5. LLaMA 3 generates the final answer using deterministic prompting.
+6. Retrieved sources are returned alongside the generated response.
+
+---
+
+# Technology Stack
+
+| Layer                | Technology                             |
+| -------------------- | -------------------------------------- |
+| Backend              | FastAPI, Uvicorn                       |
+| Frontend             | React, Vite                            |
+| Programming Language | Python                                 |
+| Database             | PostgreSQL 17                          |
+| Vector Search        | pgvector                               |
+| Embedding Model      | sentence-transformers/all-MiniLM-L6-v2 |
+| Reranker             | mixedbread-ai/mxbai-rerank-xsmall-v1   |
+| LLM                  | LLaMA 3 8B                             |
+| Inference Provider   | Groq SDK                               |
+
+---
+
+# Project Structure
+
+```
+RAG/
+│
 ├── backend/
-│   ├── main.py          # FastAPI application server & routing
-│   ├── ingest.py        # Streaming dataset downloader & chunk vectorization
-│   └── requirements.txt # Python package requirements
+│   ├── main.py
+│   ├── ingest.py
+│   ├── requirements.txt
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx      # React interface containing domain selectors
+│   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── package.json
 │   └── vite.config.js
-└── README.md            # You are here
-🚀 Local Installation & Manual Setup1. Database InitializationLog into your local PostgreSQL instance and execute the schema initialization:CREATE EXTENSION IF NOT EXISTS vector;
+│
+└── README.md
+```
+
+---
+
+# Installation
+
+## 1. Initialize PostgreSQL
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE document_chunks (
     id SERIAL PRIMARY KEY,
@@ -21,32 +297,181 @@ CREATE TABLE document_chunks (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Optimization: Create HNSW index for high-speed cosine similarity lookup
-CREATE INDEX ON document_chunks USING hnsw (embedding vector_cosine_ops);
-2. Core Backend SetupNavigate into the backend directory, spin up your python virtual environment, and install your dependencies:cd backend
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
+CREATE INDEX ON document_chunks
+USING hnsw (embedding vector_cosine_ops);
+```
 
+---
+
+## 2. Backend Setup
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+
+cd RAG/backend
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
-Before proceeding, configure your environmental files and double check your database credentials inside both ingest.py and main.py.Now, launch the offline streaming ingestion script to populate the vector space:python ingest.py
-Once ingestion completes, start the real-time asynchronous API engine:uvicorn main:app --reload
-3. Frontend Web Dashboard SetupOpen a second terminal window, navigate into the frontend directory, install npm packages, and run the Vite compiler:cd frontend
+```
+
+Configure:
+
+* Database credentials
+* Groq API Key
+* Environment variables
+
+Run offline ingestion:
+
+```bash
+python ingest.py
+```
+
+Start the API:
+
+```bash
+uvicorn main:app --reload
+```
+
+---
+
+## 3. Frontend Setup
+
+```bash
+cd frontend
+
 npm install
+
 npm run dev
-Your system is now fully live! Navigate to http://localhost:5173 to query the engine.📊 API Interface ReferenceThe FastAPI orchestrator exposes a strict, type-safe /ask endpoint utilizing Pydantic validation:Request Schema (POST /ask){
-  "question": "What is Anarchism",
+```
+
+Open:
+
+```
+http://localhost:5173
+```
+
+---
+
+# REST API
+
+## POST `/ask`
+
+### Request
+
+```json
+{
+  "question": "What is Anarchism?",
   "category": "General Knowledge"
 }
-Response Schema (200 OK){
+```
+
+### Response
+
+```json
+{
   "answer": "Anarchism is a political philosophy and movement that is skeptical of all justifications for authority...",
   "sources": [
     {
       "document_title": "Anarchism",
-      "content": "Anarchism is a political philosophy and movement that is skeptical of all justifications for authority...",
+      "content": "Anarchism is a political philosophy...",
       "relevance_score": 0.854
     }
   ]
 }
+```
+
+---
+
+# Performance Optimizations
+
+The system incorporates several optimizations to improve scalability and retrieval quality:
+
+* Memory-safe streaming ingestion
+* Bulk vector insertion
+* HNSW approximate nearest neighbor indexing
+* Database-level metadata filtering
+* Cross-Encoder reranking
+* Deterministic prompt engineering
+* Local embedding generation
+
+---
+
+# Future Improvements
+
+Planned enhancements include:
+
+* Hybrid Retrieval (BM25 + Dense Retrieval)
+* Query Expansion
+* Multi-vector Retrieval
+* Multi-document upload
+* Authentication & Authorization
+* Redis caching
+* Docker & Docker Compose
+* Kubernetes deployment
+* CI/CD pipeline
+* Monitoring with Prometheus & Grafana
+* Conversation memory
+* Streaming response generation
+
+---
+
+# What I Learned
+
+This project provided practical experience in:
+
+* Retrieval-Augmented Generation (RAG)
+* Vector databases
+* PostgreSQL optimization
+* Semantic search
+* Cross-Encoder reranking
+* Transformer embedding models
+* Prompt engineering
+* FastAPI backend development
+* React frontend development
+* Production-oriented system architecture
+
+---
+
+# License
+
+This project is released under the MIT License.
+
+---
+
+# Acknowledgements
+
+This project utilizes several outstanding open-source technologies:
+
+* Hugging Face Transformers
+* Sentence Transformers
+* PostgreSQL
+* pgvector
+* FastAPI
+* React
+* Groq
+* LLaMA 3
+
+Their contributions to the open-source ecosystem have made this project possible.
