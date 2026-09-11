@@ -27,7 +27,6 @@ client = OpenAI(
 
 app = FastAPI(title="Enterprise RAG API", version="1.0")
 
-# Add this CORS configuration block
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], 
@@ -39,12 +38,10 @@ app.add_middleware(
 embedding_model = None
 reranker_model = None
 
-# ---------------------------------------------------------
 # 2. Pydantic Models for Data Validation
-# ---------------------------------------------------------
 class QueryRequest(BaseModel):
     question: str
-    category: Optional[str] = None # NEW: Allows the frontend to specify a domain
+    category: Optional[str] = None 
     
 class SourceChunk(BaseModel):
     document_title: str
@@ -55,9 +52,7 @@ class QueryResponse(BaseModel):
     answer: str
     sources: list[SourceChunk]
 
-# ---------------------------------------------------------
 # 3. Application Startup
-# ---------------------------------------------------------
 @app.on_event("startup")
 async def load_models():
     global embedding_model, reranker_model
@@ -66,9 +61,7 @@ async def load_models():
     reranker_model = CrossEncoder("mixedbread-ai/mxbai-rerank-xsmall-v1")
     print("Models loaded successfully.")
 
-# ---------------------------------------------------------
 # 4. The Core RAG Endpoint
-# ---------------------------------------------------------
 @app.post("/ask", response_model=QueryResponse)
 async def ask_question(request: QueryRequest):
     try:
@@ -79,7 +72,6 @@ async def ask_question(request: QueryRequest):
         cur = conn.cursor()
         
         # Step B: Dynamic SQL based on Metadata Routing
-        # We increase LIMIT to 15 to give the reranker plenty of options after the hard filter
         if request.category and request.category.strip() != "":
             cur.execute(
                 """
@@ -89,7 +81,7 @@ async def ask_question(request: QueryRequest):
                 ORDER BY embedding <=> %s::vector 
                 LIMIT 15; 
                 """,
-                (request.category, str(query_vector)) # <--- Add str() here
+                (request.category, str(query_vector)) 
             )
         else:
             cur.execute(
@@ -99,7 +91,7 @@ async def ask_question(request: QueryRequest):
                 ORDER BY embedding <=> %s::vector 
                 LIMIT 15; 
                 """,
-                (str(query_vector),) # <--- Add str() here
+                (str(query_vector),) 
             )
             
         initial_results = cur.fetchall()
@@ -123,7 +115,6 @@ async def ask_question(request: QueryRequest):
             
         scored_results.sort(key=lambda x: x["score"], reverse=True)
         
-        # Keep top 3 that pass a baseline threshold
         RELEVANCE_THRESHOLD = 0.0 
         final_chunks = [res for res in scored_results if res["score"] > RELEVANCE_THRESHOLD][:3]
         

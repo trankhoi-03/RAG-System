@@ -1,17 +1,20 @@
 import psycopg2
+import os
+from dotenv import load_dotenv
 from psycopg2.extras import execute_values
 from datasets import load_dataset
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 
+load_dotenv()
 
 # 1. Configuration Constants
 DB_CONFIG = {
-    "dbname": "rag_system",
-    "user": "postgres",
-    "password": "G27k04oi03",
-    "host": "localhost",
-    "port": "5433"
+    "dbname": os.getenv("DB_NAME", "rag_db"),
+    "user": os.getenv("DB_USER", "rag_user"),
+    "password": os.getenv("DB_PASSWORD", "rag_password"),
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": os.getenv("DB_PORT", "5433")
 }
 
 # 2. Initialize the Embedding Model
@@ -20,7 +23,6 @@ model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
 
 
 # 3. Stream Dataset from Hugging Face
-# streaming=True prevents the 20GB download by reading row-by-row over the network
 print("Streaming Wikipedia dataset...")
 wiki_stream = load_dataset(
     "wikipedia", 
@@ -30,7 +32,6 @@ wiki_stream = load_dataset(
     trust_remote_code=True
 )
 
-# We use .take(1000) on the stream to grab exactly 1000 articles without downloading the rest
 wiki_data = wiki_stream.take(1000)
 
 # 4. Text Chunking Configuration
@@ -54,7 +55,6 @@ try:
     print("Starting batch ingestion...")
     total_inserted = 0
 
-    # The loop will now fetch data on-the-fly from the stream
     for article in wiki_data:
         title = article['title']
         text = article['text']
@@ -65,7 +65,6 @@ try:
             # Store the raw text data first
             records_to_process.append((title, chunk, category_tag))
             
-            # When we hit our batch size limit, process and insert
             if len(records_to_process) >= BATCH_SIZE:
                 # Extract just the text chunks for bulk embedding
                 texts_to_embed = [rec[1] for rec in records_to_process]
@@ -96,7 +95,6 @@ try:
                 # Reset the batch list
                 records_to_process = []
 
-    # Handle the "tail" - any remaining records that didn't fill the final batch
     if records_to_process:
         texts_to_embed = [rec[1] for rec in records_to_process]
         embeddings = model.encode(texts_to_embed).tolist()

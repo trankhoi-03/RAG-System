@@ -1,17 +1,26 @@
-# Local Environment Files (Secrets)
+# Biến môi trường
 .env
-.env.local
+.env.*
+**/.env
 *.env
 
-# Python Virtual Environments
-backend/venv/
-backend/__pycache__/
-backend/*.pyc
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+venv/
+env/
+.venv/
 
-# Node Modules & Frontend Build outputs
+# Cấu hình IDE & Editor
+.vscode/
+**/.vscode/
+.idea/
+.DS_Store
+
+# Frontend build & dependencies (nếu có)
 frontend/node_modules/
 frontend/dist/
+frontend/build/
 
-# OS Specific junk
-.DS_Store
-Thumbs.db
+backend/data/
+backend/docs/
