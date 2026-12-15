@@ -20,10 +20,22 @@ DB_CONFIG = {
 }
 
 LLM_API_KEY = os.getenv("GROQ_API_KEY")
-client = OpenAI(
-    api_key=LLM_API_KEY,
-    base_url="https://api.groq.com/openai/v1"
-)
+_llm_client = None
+
+def get_llm_client():
+    """Create the Groq (OpenAI-compatible) client on first use, so the app can import without a key."""
+    global _llm_client
+    if _llm_client is None:
+        if not LLM_API_KEY:
+            raise HTTPException(
+                status_code=503,
+                detail="LLM is not configured: GROQ_API_KEY is missing on the server."
+            )
+        _llm_client = OpenAI(
+            api_key=LLM_API_KEY,
+            base_url="https://api.groq.com/openai/v1"
+        )
+    return _llm_client
 
 app = FastAPI(title="Enterprise RAG API", version="1.0")
 
@@ -142,7 +154,7 @@ async def ask_question(request: QueryRequest):
             f"\n\nContext:\n{context_string}"
         )
         
-        completion = client.chat.completions.create(
+        completion = get_llm_client().chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=[
                 {"role": "system", "content": system_prompt},
@@ -158,5 +170,7 @@ async def ask_question(request: QueryRequest):
             sources=sources
         )
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
