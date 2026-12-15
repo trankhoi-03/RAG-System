@@ -281,6 +281,38 @@ RAG/
 
 ---
 
+# Quickstart (Docker)
+
+Requires Docker with Compose. Starts PostgreSQL 17 + pgvector (schema applied from `backend/schema.sql`) and the FastAPI backend.
+
+1. Set the database credentials. Compose reads them from a `.env` file at the repository root, and the backend reads them from `backend/.env`. Copy `backend/.env.example` to `backend/.env` and fill in `DB_PASSWORD` and `GROQ_API_KEY`. Use the same `DB_NAME`, `DB_USER` and `DB_PASSWORD` in a root `.env` as well.
+
+2. Start the database:
+
+```bash
+docker compose up -d db
+```
+
+3. Ingest the Wikipedia sample (first 1000 articles by default). Run it once; re-running needs `--reset`:
+
+```bash
+docker compose run --rm backend python ingest.py --limit 1000
+```
+
+   `--reset` truncates `document_chunks` before ingesting. Without it, ingestion aborts if the table already has rows.
+
+4. Start the API:
+
+```bash
+docker compose up -d backend
+```
+
+Open `http://localhost:8000/docs`. Host port `5433` maps to the database.
+
+> Not yet verified on a machine with Docker installed.
+
+---
+
 # Installation
 
 ## 1. Initialize PostgreSQL
@@ -343,10 +375,10 @@ Configure:
 * Groq API Key
 * Environment variables
 
-Run offline ingestion:
+Run offline ingestion (default: 1000 articles; `--reset` truncates the table first):
 
 ```bash
-python ingest.py
+python ingest.py --limit 1000
 ```
 
 Start the API:
