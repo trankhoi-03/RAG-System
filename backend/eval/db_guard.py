@@ -52,6 +52,8 @@ def connect_eval_db():
     conn = psycopg2.connect(**_connection_params(name))
     try:
         assert_eval_database(conn, name)
+        # End the guard's read transaction so callers can still set autocommit/readonly.
+        conn.rollback()
     except Exception:
         conn.close()
         raise
