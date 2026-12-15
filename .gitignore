@@ -1,6 +1,7 @@
 # Biến môi trường
 .env
 .env.*
+!.env.example
 **/.env
 *.env
 
