@@ -10,6 +10,7 @@
 import hashlib
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -21,6 +22,7 @@ load_dotenv()
 BASE_URL = "https://api.groq.com/openai/v1"
 MIN_INTERVAL_S = 3.0
 MAX_ATTEMPTS = 3
+MAX_RETRY_AFTER_S = 120.0   # longer waits abort the run instead of stalling silently
 CACHE_DIR = Path(__file__).resolve().parent / ".llm_cache"
 
 
@@ -101,6 +103,11 @@ class GroqClient:
                 delay = float(retry_after) if retry_after else 2 ** attempt * 3
             except ValueError:
                 delay = 2 ** attempt * 3
+            if delay > MAX_RETRY_AFTER_S:
+                raise GroqAbort(f"HTTP {resp.status_code}, Retry-After {delay:.0f}s exceeds the "
+                                f"{MAX_RETRY_AFTER_S:.0f}s cap; stopping run")
+            print(f"[groq] HTTP {resp.status_code} on attempt {attempt}; sleeping {delay:.0f}s",
+                  file=sys.stderr, flush=True)
             time.sleep(delay)
         raise GroqAbort("unreachable")
 
