@@ -212,6 +212,16 @@ The offline pipeline prepares the knowledge base before user queries are served.
 
 Wikipedia articles are streamed directly from Hugging Face datasets.
 
+The source is pinned so a run can be reproduced:
+
+| Field    | Value                                        |
+| -------- | -------------------------------------------- |
+| Dataset  | `wikimedia/wikipedia`                        |
+| Config   | `20231101.en`                                |
+| Revision | `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`  |
+
+Progress is recorded per article batch in the `ingest_progress` table, so an interrupted run resumes instead of starting over.
+
 ### Document Chunking
 
 Each article is divided into overlapping chunks using `RecursiveCharacterTextSplitter`.
@@ -293,7 +303,7 @@ Requires Docker with Compose. Starts PostgreSQL 17 + pgvector (schema applied fr
 docker compose up -d db
 ```
 
-3. Ingest the Wikipedia sample (first 1000 articles by default). Run it once; re-running needs `--reset`:
+3. Ingest the Wikipedia sample (first 1000 articles of `wikimedia/wikipedia` `20231101.en`, revision `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`). Run it once; re-running needs `--reset`:
 
 ```bash
 docker compose run --rm backend python ingest.py --limit 1000
@@ -375,11 +385,13 @@ Configure:
 * Groq API Key
 * Environment variables
 
-Run offline ingestion (default: 1000 articles; `--reset` truncates the table first):
+Run offline ingestion (default: 1000 articles of `wikimedia/wikipedia` `20231101.en`; `--reset` truncates the table first):
 
 ```bash
 python ingest.py --limit 1000
 ```
+
+To keep progress lines visible when the output is redirected to a log file, set `PYTHONUNBUFFERED=1` (Windows PowerShell: `$env:PYTHONUNBUFFERED=1`; Git Bash/Linux/macOS: `PYTHONUNBUFFERED=1 python ingest.py --limit 1000 > ingest.log 2>&1`). Without it, Python buffers stdout and the log can appear to stall.
 
 Start the API:
 
@@ -450,6 +462,12 @@ The system incorporates several optimizations to improve scalability and retriev
 * Local embedding generation
 
 ---
+
+# Known Limitations
+
+* **Corpus is a narrow slice.** The sample is the first 1000 articles in dump order, not a random sample. 916 of the 1000 titles begin with "A", so retrieval quality on other topics is untested.
+* **Single category.** Every chunk is tagged `General Knowledge`, so metadata filtering is not exercised by the sample data.
+* **Demo and evaluation databases differ.** The demo database (`rag_system`) holds an older, partial corpus of 8000 chunks over 139 titles. The evaluation database (`rag_eval`) holds the pinned 1000-article corpus described in `docs/evaluation/CORPUS.md`. Results from one do not transfer to the other.
 
 # Future Improvements
 
