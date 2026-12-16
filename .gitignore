@@ -25,3 +25,5 @@ frontend/build/
 
 backend/data/
 backend/docs/
+# Evaluation: on-disk LLM response cache (never commit)
+backend/eval/.llm_cache/
