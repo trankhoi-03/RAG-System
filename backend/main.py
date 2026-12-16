@@ -20,6 +20,7 @@ DB_CONFIG = {
 }
 
 LLM_API_KEY = os.getenv("GROQ_API_KEY")
+LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.1-8b-instant")
 _llm_client = None
 
 def get_llm_client():
@@ -155,7 +156,7 @@ async def ask_question(request: QueryRequest):
         )
         
         completion = get_llm_client().chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": request.question}
