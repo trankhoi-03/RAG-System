@@ -51,6 +51,29 @@ Titles come from the start of the dump in the stream order. Of the 1,000 titles,
 916 begin with "A", so the eval corpus is a narrow, alphabetically clustered slice of
 Wikipedia. Questions written against it should reflect that.
 
+## Short chunks and duplicates (`rag_eval`, read-only)
+
+| Check | Result |
+|---|---|
+| Chunks with length < 50 chars | 1,511 (3.53%) |
+| Chunks with length < 100 chars | 1,709 (3.99%) |
+| Chunks with length < 200 chars | 4,354 (10.17%) |
+| Chunks with length < 20 chars | 913 |
+| Duplicate `(document_title, content)` groups | 0 |
+
+Five random chunks under 20 characters (sampled with `ORDER BY random()`):
+
+| id | document_title | length | content |
+|---|---|---|---|
+| 10499 | Anxiety | 8 | `Genetics` |
+| 24969 | Ibn al-Haytham | 19 | `Other contributions` |
+| 2805 | Analysis of variance | 8 | `Cautions` |
+| 3216 | Bitumen | 10 | `Modern use` |
+| 42443 | Anthem | 11 | `Flag anthem` |
+
+These short chunks are mostly section headings that the splitter emitted on their own.
+They carry no answerable content and should not be used as gold passages.
+
 ## Comparison: `rag_system` (demo corpus, not used for evaluation)
 
 | Metric | rag_system |
