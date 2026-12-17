@@ -4,13 +4,16 @@ Read-only on the database (connect_eval_db + readonly session). Generation uses 
 throttled, cached Groq client in groq_client.py. If the LLM fails after its retries,
 GroqAbort stops the run and no outputs are written.
 
-Run from backend/:  python -m eval.build_questions
+Stages: --stage answerable | unanswerable | all   (default all)
+--offline: use only cached LLM responses; a needed response that is not cached is an error.
+
+Run from backend/:  python -m eval.build_questions --stage answerable --offline
 """
 import argparse
 import csv
 import difflib
+import hashlib
 import json
-import math
 import random
 import re
 import statistics
@@ -39,8 +42,11 @@ QUESTION_WORDS = {"what", "who", "whom", "whose", "which", "when", "where", "why
 LETTER_GROUPS = ["M, N", "O, P", "Q, R", "S, T", "U, V, W", "X, Y, Z"]
 
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "evaluation"
-CSV_PATH = DOCS_DIR / "questions_candidates.csv"
-JSONL_PATH = DOCS_DIR / "questions_generation.jsonl"
+OUTPUTS = {
+    "answerable": ("questions_candidates_answerable.csv", "questions_generation_answerable.jsonl"),
+    "unanswerable": ("questions_candidates_unanswerable.csv", "questions_generation_unanswerable.jsonl"),
+    "all": ("questions_candidates.csv", "questions_generation.jsonl"),
+}
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 
@@ -91,6 +97,10 @@ Rules:
 - The question must be 20 to 200 characters.
 
 Return JSON: {{"question": string, "best_known_answer": string}}"""
+
+
+def messages(user_prompt):
+    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}]
 
 
 def parse_json(text):
@@ -198,47 +208,38 @@ def percentile_summary(values):
             "p90": round(deciles[8], 3)}
 
 
-def generate(client, messages):
-    text, key, from_cache = client.chat(messages, temperature=0.0)
-    return text, key, from_cache, parse_json(text)
+def split_for(typ, stable_id):
+    """Fixed split: parity of sha256(seed-type-id). Independent of set size; never reassigned."""
+    digest = hashlib.sha256(f"{SEED}-{typ}-{stable_id}".encode("utf-8")).hexdigest()
+    return "dev" if int(digest, 16) % 2 == 0 else "test"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--max-retry-wait", type=float, default=120.0,
-                        help="honor Retry-After up to this many seconds (default 120; at most 3 waits "
-                             "above 120s per run, then STOP)")
-    args = parser.parse_args()
-    client = GroqClient(model=GEN_MODEL, max_retry_wait_s=args.max_retry_wait)
-    conn = connect_eval_db()
-    conn.set_session(readonly=True, autocommit=True)
-    cur = conn.cursor()
-    print(f"Database: {conn.get_dsn_parameters().get('dbname')} (read-only session)")
-
-    cur.execute("SELECT id, document_title, content FROM document_chunks "
-                "WHERE length(content) >= %s ORDER BY id", (MIN_CHUNK_CHARS,))
-    eligible = cur.fetchall()
-    by_title = defaultdict(list)
-    for row in eligible:
-        by_title[row[1]].append(row)
-    titles = sorted(by_title)
-    print(f"Eligible chunks (length >= {MIN_CHUNK_CHARS}): {len(eligible)} across {len(titles)} titles")
-
-    records = []   # every generated candidate, kept or dropped
-    drop_counts = {k: Counter() for k in ("answerable", "absent", "near_miss")}
-    generated = Counter()
-
-    # ---- Step 6: answerable candidates --------------------------------------------------
+def sample_answerable(by_title, titles):
     rng = random.Random(SEED)
     ans_titles = rng.sample(titles, N_ANSWERABLE)   # uniform over eligible titles, one chunk each
     ans_sample = [(t, rng.choice(by_title[t])) for t in ans_titles]
-    kept_answerable = []
-    for title, (cid, _title, content) in ans_sample:
-        text, key, from_cache, obj = generate(client, [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": answerable_prompt(title, content)}])
-        generated["answerable"] += 1
-        rec = {"type": "answerable", "gold_chunk_id": cid, "gold_title": title,
+    return ans_titles, ans_sample
+
+
+def sample_near_miss_pool(by_title, titles, ans_titles):
+    ans_title_set = set(ans_titles)
+    nm_titles = [t for t in titles if t not in ans_title_set]
+    rng = random.Random(SEED)
+    return [rng.choice(by_title[t]) for t in rng.sample(nm_titles, NEAR_MISS_POOL)]
+
+
+def run_answerable(client, ans_sample):
+    """Returns (records, kept, drop_counts). Records hold every generated candidate."""
+    prompts = [messages(answerable_prompt(t, c)) for t, (_cid, _tt, c) in ans_sample]
+    cached = sum(client.is_cached(m) for m in prompts)
+    print(f"answerable: {cached}/{len(prompts)} needed responses are cached")
+    if client.offline and cached < len(prompts):
+        raise GroqAbort(f"offline: {len(prompts) - cached} of {len(prompts)} needed answerable "
+                        f"responses are not cached")
+    records, kept, drops = [], [], Counter()
+    for (title, (cid, _tt, content)), msgs in zip(ans_sample, prompts):
+        text, key, from_cache, obj = generate(client, msgs)
+        rec = {"type": "answerable", "sid": str(cid), "gold_chunk_id": cid, "gold_title": title,
                "model": GEN_MODEL, "prompt_version": PROMPT_VERSION, "cache_key": key,
                "from_cache": from_cache, "raw_text": text, "question": None,
                "reference_answer": None, "outcome": None}
@@ -250,38 +251,38 @@ def main():
             question = str(obj.get("question", "")).strip()
             rec["question"] = question
             rec["reference_answer"] = str(obj.get("reference_answer", "")).strip()
-            reason = check_question(question)
-            rec["outcome"] = reason or "kept"
+            rec["outcome"] = check_question(question) or "kept"
         if rec["outcome"] == "kept":
             rec["lexical_overlap"] = round(lexical_overlap(rec["question"], content), 4)
             rec["max_shared_run"] = longest_shared_run(rec["question"], content)
             rec["gold_chunk_text"] = content
-            kept_answerable.append(rec)
+            kept.append(rec)
         else:
-            drop_counts["answerable"][rec["outcome"]] += 1
+            drops[rec["outcome"]] += 1
         records.append(rec)
+    return records, kept, drops
 
-    # ---- Step 7a: absent-topic candidates (verified by ILIKE) ----------------------------
-    kept_absent = []
+
+def run_absent(client, cur):
+    """Returns (records, kept, drop_counts). Batches continue until N_ABSENT kept or the batch cap."""
+    records, kept, drops = [], [], Counter()
     batch = 0
-    while len(kept_absent) < N_ABSENT and batch < ABSENT_MAX_BATCHES:
+    while len(kept) < N_ABSENT and batch < ABSENT_MAX_BATCHES:
         letters = LETTER_GROUPS[batch % len(LETTER_GROUPS)]
-        text, key, from_cache, obj = generate(client, [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": absent_prompt(batch, letters)}])
+        text, key, from_cache, obj = generate(client, messages(absent_prompt(batch, letters)))
         items = obj.get("items") if isinstance(obj, dict) else None
         if not isinstance(items, list):
             items = []
-            records.append({"type": "absent", "model": GEN_MODEL, "prompt_version": PROMPT_VERSION,
-                            "cache_key": key, "from_cache": from_cache, "raw_text": text,
-                            "question": None, "reference_answer": None, "outcome": "parse_error",
-                            "gold_chunk_id": None, "gold_title": None, "batch": batch})
-            drop_counts["absent"]["parse_error"] += 1
-        for item in items:
-            generated["absent"] += 1
+            records.append({"type": "absent", "sid": f"b{batch}-parse", "model": GEN_MODEL,
+                            "prompt_version": PROMPT_VERSION, "cache_key": key, "from_cache": from_cache,
+                            "raw_text": text, "question": None, "reference_answer": None,
+                            "outcome": "parse_error", "gold_chunk_id": None, "gold_title": None,
+                            "batch": batch})
+            drops["parse_error"] += 1
+        for idx, item in enumerate(items):
             question = str(item.get("question", "")).strip() if isinstance(item, dict) else ""
             topic = str(item.get("topic", "")).strip() if isinstance(item, dict) else ""
-            rec = {"type": "absent", "gold_chunk_id": None, "gold_title": None,
+            rec = {"type": "absent", "sid": f"b{batch}-i{idx}", "gold_chunk_id": None, "gold_title": None,
                    "model": GEN_MODEL, "prompt_version": PROMPT_VERSION, "cache_key": key,
                    "from_cache": from_cache, "raw_text": text, "question": question,
                    "reference_answer": None, "topic": topic, "batch": batch, "outcome": None}
@@ -293,34 +294,30 @@ def main():
                 if not terms:
                     reason = "no_entity_terms"
                 else:
+                    rec["checked_terms"] = terms
                     hits = [t for t in terms if corpus_hit(cur, t)]
                     if hits:
                         reason = f"corpus_match:{hits[0]}"
-                    rec["checked_terms"] = terms
             rec["outcome"] = reason or "kept"
             if rec["outcome"] == "kept":
-                kept_absent.append(rec)
+                kept.append(rec)
             else:
-                drop_counts["absent"][rec["outcome"].split(":")[0]] += 1
+                drops[rec["outcome"].split(":")[0]] += 1
             records.append(rec)
         batch += 1
+    return records, kept, drops
 
-    # ---- Step 7b: near-miss candidates (not verifiable; flagged for human review) -------
-    ans_title_set = set(ans_titles)
-    nm_titles = [t for t in titles if t not in ans_title_set]
-    rng_nm = random.Random(SEED)
-    nm_pool = [rng_nm.choice(by_title[t]) for t in rng_nm.sample(nm_titles, NEAR_MISS_POOL)]
-    kept_near = []
-    for cid, title, content in nm_pool:
-        if len(kept_near) >= N_NEAR_MISS:
+
+def run_near_miss(client, pool):
+    """Returns (records, kept, drop_counts). Not verifiable automatically; flagged for human review."""
+    records, kept, drops = [], [], Counter()
+    for cid, title, content in pool:
+        if len(kept) >= N_NEAR_MISS:
             break
-        text, key, from_cache, obj = generate(client, [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": near_miss_prompt(title, content)}])
-        generated["near_miss"] += 1
-        rec = {"type": "near_miss", "gold_chunk_id": cid, "gold_title": title, "gold_chunk_text": content,
-               "model": GEN_MODEL, "prompt_version": PROMPT_VERSION, "cache_key": key,
-               "from_cache": from_cache, "raw_text": text, "question": None,
+        text, key, from_cache, obj = generate(client, messages(near_miss_prompt(title, content)))
+        rec = {"type": "near_miss", "sid": str(cid), "gold_chunk_id": cid, "gold_title": title,
+               "gold_chunk_text": content, "model": GEN_MODEL, "prompt_version": PROMPT_VERSION,
+               "cache_key": key, "from_cache": from_cache, "raw_text": text, "question": None,
                "reference_answer": None, "outcome": None}
         if not isinstance(obj, dict):
             rec["outcome"] = "parse_error"
@@ -332,58 +329,48 @@ def main():
         if rec["outcome"] == "kept":
             rec["lexical_overlap"] = round(lexical_overlap(rec["question"], content), 4)
             rec["max_shared_run"] = longest_shared_run(rec["question"], content)
-            kept_near.append(rec)
+            kept.append(rec)
         else:
-            drop_counts["near_miss"][rec["outcome"]] += 1
+            drops[rec["outcome"]] += 1
         records.append(rec)
+    return records, kept, drops
 
-    # ---- Filter: near-duplicates across all kept questions (first occurrence wins) -----
-    kept_all = kept_answerable + kept_absent[:N_ABSENT] + kept_near[:N_NEAR_MISS]
-    final, accepted_questions = [], []
+
+def generate(client, msgs):
+    text, key, from_cache = client.chat(msgs, temperature=0.0)
+    return text, key, from_cache, parse_json(text)
+
+
+def finalize(kept_all):
+    """Near-duplicate filter over the kept set (first occurrence wins), then stable ids and splits."""
+    final, accepted_texts, dup_ids = [], [], set()
     for rec in kept_all:
-        if any(is_near_duplicate(rec["question"], q) for q in accepted_questions):
+        if any(is_near_duplicate(rec["question"], q) for q in accepted_texts):
             rec["outcome"] = "near_duplicate"
-            drop_counts[rec["type"]]["near_duplicate"] += 1
+            dup_ids.add(id(rec))
         else:
-            accepted_questions.append(rec["question"])
+            accepted_texts.append(rec["question"])
             final.append(rec)
-    # Records dropped at the duplicate step must be marked in the JSONL too.
-    dup_ids = {id(r) for r in kept_all} - {id(r) for r in final}
-    for rec in records:
-        if id(rec) in dup_ids:
-            rec["outcome"] = "near_duplicate"
-    # Absent items beyond the quota are not dropped for a quality reason; mark them as surplus.
-    surplus = kept_absent[N_ABSENT:]
-    for rec in surplus:
-        rec["outcome"] = "surplus_over_quota"
-
-    # ---- Step 8: splits (50/50 per type, seed 42, fixed before any human review) --------
-    by_type = defaultdict(list)
     for rec in final:
-        by_type[rec["type"]].append(rec)
-    prefix = {"answerable": "ans", "absent": "abs", "near_miss": "nm"}
-    for typ, items in by_type.items():
-        shuffled = items[:]
-        random.Random(SEED).shuffle(shuffled)
-        n_dev = math.ceil(len(shuffled) / 2)
-        dev_ids = {id(r) for r in shuffled[:n_dev]}
-        for i, rec in enumerate(items, 1):
-            rec["id"] = f"{prefix[typ]}-{i:03d}"
-            rec["split"] = "dev" if id(rec) in dev_ids else "test"
+        rec["id"] = f"{rec['type']}-{rec['sid']}"
+        rec["split"] = split_for(rec["type"], rec["sid"])
+    return final, dup_ids
 
-    # ---- Step 9: write outputs -----------------------------------------------------------
+
+def write_outputs(stage, records, final):
+    csv_name, jsonl_name = OUTPUTS[stage]
+    csv_path, jsonl_path = DOCS_DIR / csv_name, DOCS_DIR / jsonl_name
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     columns = ["id", "split", "type", "question", "reference_answer", "gold_chunk_id", "gold_title",
                "gold_chunk_text", "lexical_overlap", "verdict", "edited_question", "note"]
-    with open(CSV_PATH, "w", newline="", encoding="utf-8") as f:
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         for rec in sorted(final, key=lambda r: r["id"]):
             typ = rec["type"]
             if typ == "absent":
-                ref = "NOT_IN_CORPUS (abstain expected)"
-                gold_id = gold_title = gold_text = overlap = ""
-                note = ""
+                ref, gold_id, gold_title, gold_text, overlap, note = (
+                    "NOT_IN_CORPUS (abstain expected)", "", "", "", "", "")
             else:
                 ref = rec["reference_answer"] or ""
                 gold_id, gold_title = rec["gold_chunk_id"], rec["gold_title"]
@@ -394,27 +381,98 @@ def main():
                              "reference_answer": ref, "gold_chunk_id": gold_id, "gold_title": gold_title,
                              "gold_chunk_text": gold_text, "lexical_overlap": overlap,
                              "verdict": "", "edited_question": "", "note": note})
-
-    with open(JSONL_PATH, "w", encoding="utf-8") as f:
+    with open(jsonl_path, "w", encoding="utf-8") as f:
         for rec in records:
             rec.pop("gold_chunk_text", None)
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return csv_path, jsonl_path
 
-    # ---- Summary -------------------------------------------------------------------------
-    print("\n=== Summary ===")
-    for typ in ("answerable", "absent", "near_miss"):
-        kept_n = len(by_type[typ])
-        print(f"{typ}: generated={generated[typ]} kept={kept_n} dropped={dict(drop_counts[typ])}")
-        splits = Counter(r["split"] for r in by_type[typ])
+
+def print_summary(stage, kept_by_type, drops, generated, dup_counts, client, paths):
+    print("\n=== Summary (stage: %s) ===" % stage)
+    for typ in sorted(set(generated) | set(kept_by_type)):
+        final_typ = kept_by_type.get(typ, [])
+        splits = Counter(r["split"] for r in final_typ)
+        print(f"{typ}: generated={generated[typ]} kept={len(final_typ)} "
+              f"dropped={dict(drops[typ])} near_duplicate={dup_counts[typ]}")
         print(f"  split: dev={splits['dev']} test={splits['test']}")
-    for typ in ("answerable", "near_miss"):
-        ov = [r["lexical_overlap"] for r in by_type[typ]]
-        print(f"lexical_overlap {typ}: {percentile_summary(ov)}")
-    print(f"max shared run (answerable): {percentile_summary([r['max_shared_run'] for r in by_type['answerable']])}")
+    for typ in sorted(kept_by_type):
+        if typ in ("answerable", "near_miss"):
+            print(f"lexical_overlap {typ}: {percentile_summary([r['lexical_overlap'] for r in kept_by_type[typ]])}")
+    if kept_by_type.get("answerable"):
+        print(f"max shared run (answerable): "
+              f"{percentile_summary([r['max_shared_run'] for r in kept_by_type['answerable']])}")
     print(f"LLM HTTP requests sent (incl. retries): {client.http_calls}; cache hits: {client.cache_hits}")
     print(f"Long waits honored (>120s): {[round(w) for w in client.long_waits]}; "
           f"total_tokens this run: {client.tokens_used}")
-    print(f"Wrote {CSV_PATH} and {JSONL_PATH}")
+    print(f"Wrote {paths[0]} and {paths[1]}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max-retry-wait", type=float, default=120.0,
+                        help="honor Retry-After / rate-limit reset up to this many seconds (default 120)")
+    parser.add_argument("--stage", choices=["answerable", "unanswerable", "all"], default="all")
+    parser.add_argument("--offline", action="store_true",
+                        help="use only cached LLM responses; a needed uncached response is an error")
+    args = parser.parse_args()
+    client = GroqClient(model=GEN_MODEL, max_retry_wait_s=args.max_retry_wait, offline=args.offline)
+    conn = connect_eval_db()
+    conn.set_session(readonly=True, autocommit=True)
+    cur = conn.cursor()
+    print(f"Database: {conn.get_dsn_parameters().get('dbname')} (read-only session); stage={args.stage}; "
+          f"offline={args.offline}")
+
+    cur.execute("SELECT id, document_title, content FROM document_chunks "
+                "WHERE length(content) >= %s ORDER BY id", (MIN_CHUNK_CHARS,))
+    eligible = cur.fetchall()
+    by_title = defaultdict(list)
+    for row in eligible:
+        by_title[row[1]].append(row)
+    titles = sorted(by_title)
+    print(f"Eligible chunks (length >= {MIN_CHUNK_CHARS}): {len(eligible)} across {len(titles)} titles")
+
+    ans_titles, ans_sample = sample_answerable(by_title, titles)
+    records, kept_all = [], []
+    drops = defaultdict(Counter)
+    generated = Counter()
+
+    if args.stage in ("answerable", "all"):
+        recs, kept, drp = run_answerable(client, ans_sample)
+        records += recs
+        kept_all += kept
+        drops["answerable"] += drp
+        generated["answerable"] = len(recs)
+
+    if args.stage in ("unanswerable", "all"):
+        recs, kept_absent, drp = run_absent(client, cur)
+        records += recs
+        kept_all += kept_absent[:N_ABSENT]
+        surplus = kept_absent[N_ABSENT:]          # not a quality drop; excluded from the set
+        for rec in surplus:
+            rec["outcome"] = "surplus_over_quota"
+        drops["absent"] += drp
+        generated["absent"] = len(recs)
+
+        pool = sample_near_miss_pool(by_title, titles, ans_titles)
+        recs, kept_near, drp = run_near_miss(client, pool)
+        records += recs
+        kept_all += kept_near[:N_NEAR_MISS]
+        drops["near_miss"] += drp
+        generated["near_miss"] = len(recs)
+
+    final, dup_ids = finalize(kept_all)
+    dup_counts = Counter(r["type"] for r in kept_all if id(r) in dup_ids)
+    for rec in records:
+        if id(rec) in dup_ids:
+            drops[rec["type"]]["near_duplicate"] += 1
+    kept_by_type = defaultdict(list)
+    for rec in final:
+        kept_by_type[rec["type"]].append(rec)
+
+    stage_records = records
+    paths = write_outputs(args.stage, stage_records, final)
+    print_summary(args.stage, kept_by_type, drops, generated, dup_counts, client, paths)
     client.close()
     conn.close()
 

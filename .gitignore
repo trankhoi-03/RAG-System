@@ -27,3 +27,6 @@ backend/data/
 backend/docs/
 # Evaluation: on-disk LLM response cache (never commit)
 backend/eval/.llm_cache/
+
+# Evaluation: rate-limit log (local only)
+../target/
