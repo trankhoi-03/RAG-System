@@ -43,6 +43,7 @@ LETTER_GROUPS = ["M, N", "O, P", "Q, R", "S, T", "U, V, W", "X, Y, Z"]
 
 DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "evaluation"
 OUTPUTS = {
+    "batch1": ("questions_batch1.csv", "questions_batch1.jsonl"),   # --offline --allow-partial (cached answerable only)
     "answerable": ("questions_candidates_answerable.csv", "questions_generation_answerable.jsonl"),
     "unanswerable": ("questions_candidates_unanswerable.csv", "questions_generation_unanswerable.jsonl"),
     "all": ("questions_candidates.csv", "questions_generation.jsonl"),
@@ -228,7 +229,7 @@ def sample_near_miss_pool(by_title, titles, ans_titles):
     return [rng.choice(by_title[t]) for t in rng.sample(nm_titles, NEAR_MISS_POOL)]
 
 
-def run_answerable(client, ans_sample):
+def run_answerable(client, ans_sample, batch=None):
     """Returns (records, kept, drop_counts). Records hold every generated candidate."""
     prompts = [messages(answerable_prompt(t, c)) for t, (_cid, _tt, c) in ans_sample]
     cached = sum(client.is_cached(m) for m in prompts)
@@ -240,7 +241,7 @@ def run_answerable(client, ans_sample):
     for (title, (cid, _tt, content)), msgs in zip(ans_sample, prompts):
         text, key, from_cache, obj = generate(client, msgs)
         rec = {"type": "answerable", "sid": str(cid), "gold_chunk_id": cid, "gold_title": title,
-               "model": GEN_MODEL, "prompt_version": PROMPT_VERSION, "cache_key": key,
+               "batch": batch, "model": GEN_MODEL, "prompt_version": PROMPT_VERSION, "cache_key": key,
                "from_cache": from_cache, "raw_text": text, "question": None,
                "reference_answer": None, "outcome": None}
         if not isinstance(obj, dict):
@@ -361,8 +362,9 @@ def write_outputs(stage, records, final):
     csv_name, jsonl_name = OUTPUTS[stage]
     csv_path, jsonl_path = DOCS_DIR / csv_name, DOCS_DIR / jsonl_name
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    columns = ["id", "split", "type", "question", "reference_answer", "gold_chunk_id", "gold_title",
-               "gold_chunk_text", "lexical_overlap", "verdict", "edited_question", "note"]
+    columns = ["id", "batch", "split", "type", "question", "reference_answer", "gold_chunk_id", "gold_title",
+               "gold_title_n_chunks", "gold_chunk_text", "lexical_overlap", "max_shared_run",
+               "verdict", "edited_question", "note"]
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
@@ -371,15 +373,20 @@ def write_outputs(stage, records, final):
             if typ == "absent":
                 ref, gold_id, gold_title, gold_text, overlap, note = (
                     "NOT_IN_CORPUS (abstain expected)", "", "", "", "", "")
+                n_chunks, shared = "", ""
             else:
                 ref = rec["reference_answer"] or ""
                 gold_id, gold_title = rec["gold_chunk_id"], rec["gold_title"]
                 gold_text = rec["gold_chunk_text"][:GOLD_TEXT_CHARS]
                 overlap = f"{rec['lexical_overlap']:.4f}"
+                shared = rec["max_shared_run"]
+                n_chunks = rec.get("gold_title_n_chunks", "")
                 note = "needs_human_review: near-miss, answer not verified automatically" if typ == "near_miss" else ""
-            writer.writerow({"id": rec["id"], "split": rec["split"], "type": typ, "question": rec["question"],
+            writer.writerow({"id": rec["id"], "batch": rec.get("batch", ""), "split": rec["split"],
+                             "type": typ, "question": rec["question"],
                              "reference_answer": ref, "gold_chunk_id": gold_id, "gold_title": gold_title,
-                             "gold_chunk_text": gold_text, "lexical_overlap": overlap,
+                             "gold_title_n_chunks": n_chunks, "gold_chunk_text": gold_text,
+                             "lexical_overlap": overlap, "max_shared_run": shared,
                              "verdict": "", "edited_question": "", "note": note})
     with open(jsonl_path, "w", encoding="utf-8") as f:
         for rec in records:
@@ -415,13 +422,18 @@ def main():
     parser.add_argument("--stage", choices=["answerable", "unanswerable", "all"], default="all")
     parser.add_argument("--offline", action="store_true",
                         help="use only cached LLM responses; a needed uncached response is an error")
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="with --offline --stage answerable: use only the cached responses, skip the rest "
+                             "(they become batch 2 later); writes questions_batch1.csv/jsonl with batch=1")
     args = parser.parse_args()
+    if args.allow_partial and not (args.offline and args.stage == "answerable"):
+        parser.error("--allow-partial requires --offline and --stage answerable")
     client = GroqClient(model=GEN_MODEL, max_retry_wait_s=args.max_retry_wait, offline=args.offline)
     conn = connect_eval_db()
     conn.set_session(readonly=True, autocommit=True)
     cur = conn.cursor()
     print(f"Database: {conn.get_dsn_parameters().get('dbname')} (read-only session); stage={args.stage}; "
-          f"offline={args.offline}")
+          f"offline={args.offline}; allow_partial={args.allow_partial}")
 
     cur.execute("SELECT id, document_title, content FROM document_chunks "
                 "WHERE length(content) >= %s ORDER BY id", (MIN_CHUNK_CHARS,))
@@ -431,6 +443,8 @@ def main():
         by_title[row[1]].append(row)
     titles = sorted(by_title)
     print(f"Eligible chunks (length >= {MIN_CHUNK_CHARS}): {len(eligible)} across {len(titles)} titles")
+    cur.execute("SELECT document_title, count(*) FROM document_chunks GROUP BY 1")
+    title_n_chunks = dict(cur.fetchall())
 
     ans_titles, ans_sample = sample_answerable(by_title, titles)
     records, kept_all = [], []
@@ -438,7 +452,15 @@ def main():
     generated = Counter()
 
     if args.stage in ("answerable", "all"):
-        recs, kept, drp = run_answerable(client, ans_sample)
+        batch = None
+        if args.allow_partial:
+            batch = 1
+            before = len(ans_sample)
+            ans_sample = [(t, row) for t, row in ans_sample
+                          if client.is_cached(messages(answerable_prompt(t, row[2])))]
+            print(f"allow-partial: {len(ans_sample)} of {before} answerable samples are cached; "
+                  f"{before - len(ans_sample)} not cached -> batch 2 later (not a drop)")
+        recs, kept, drp = run_answerable(client, ans_sample, batch=batch)
         records += recs
         kept_all += kept
         drops["answerable"] += drp
@@ -461,6 +483,9 @@ def main():
         drops["near_miss"] += drp
         generated["near_miss"] = len(recs)
 
+    for rec in records:
+        if rec["type"] == "answerable":
+            rec["gold_title_n_chunks"] = title_n_chunks.get(rec["gold_title"])
     final, dup_ids = finalize(kept_all)
     dup_counts = Counter(r["type"] for r in kept_all if id(r) in dup_ids)
     for rec in records:
@@ -471,8 +496,9 @@ def main():
         kept_by_type[rec["type"]].append(rec)
 
     stage_records = records
-    paths = write_outputs(args.stage, stage_records, final)
-    print_summary(args.stage, kept_by_type, drops, generated, dup_counts, client, paths)
+    stage_key = "batch1" if args.allow_partial else args.stage
+    paths = write_outputs(stage_key, records, final)
+    print_summary(stage_key, kept_by_type, drops, generated, dup_counts, client, paths)
     client.close()
     conn.close()
 

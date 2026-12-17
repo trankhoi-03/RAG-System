@@ -1,0 +1,529 @@
+id,batch,split,type,question,reference_answer,gold_chunk_id,gold_title,gold_title_n_chunks,gold_chunk_text,lexical_overlap,max_shared_run,verdict,edited_question,note
+answerable-10399,1,test,answerable,In which year was Arne Kaijser born?,1950,10399,Arne Kaijser,2,"References
+
+External links 
+ Homepage
+ Extended homepage
+
+1950 births
+Living people
+20th-century Swedish historians
+Academic staff of the KTH Royal Institute of Technology
+Members of the Royal Swedish Academy of Engineering Sciences
+Historians of science
+Historians of technology
+Linköping University alumni
+21st-century Swedish historians",0.0000,0,,,
+answerable-1109,1,dev,answerable,Which Algerian-born French author was awarded the Nobel Prize in literature in 1957?,Albert Camus,1109,Algeria,135,"Literature 
+
+The historic roots of Algerian literature go back to the Numidian and Roman African era, when Apuleius wrote The Golden Ass, the only Latin novel to survive in its entirety. This period had also known Augustine of Hippo, Nonius Marcellus and Martianus Capella, among many others. The Middle Ages have known many Arabic writers who revolutionised the Arab world literature, with authors like Ahmad al-Buni, Ibn Manzur and Ibn Khaldoun, who wrote the Muqaddimah while staying in Algeria, and many others.
+
+Albert Camus was an Algerian-born French Pied-Noir author. In 1957, he was awarded the Nobel Prize in literature.",0.9286,7,,,
+answerable-11724,1,dev,answerable,On which date is April Fools' Day observed?,April 1,11724,April,29,"Fixed 
+ April 1
+ April Fools' Day
+ Arbor Day (Tanzania)
+ Civil Service Day (Thailand)
+ Cyprus National Day (Cyprus)
+ Edible Book Day
+ Fossil Fools Day
+ Kha b-Nisan (Assyrian people)
+ National Civil Service Day (Thailand)
+ Odisha Day (Odisha, India)
+ Start of Testicular Cancer Awareness week (United States), April 1–7
+ Season for Nonviolence January 30 – April 4
+ April 2
+ International Children's Book Day (International observance)
+ Malvinas Day (Argentina)
+ National Peanut Butter and Jelly Day (United States)
+ Thai Heritage Conservation Day (Thailand)
+ Unity of Peoples of Russia and Belarus Day (Belarus)
+ World Autism Awareness Day (International observance)
+ April 3
+ April 4
+ Children's Day",0.3750,3,,,
+answerable-11776,1,test,answerable,Why was Aaron not permitted to enter Canaan with the Israelites?,He was not permitted to enter Canaan with the Israelites.,11776,Aaron,36,"Death
+Aaron, like Moses, was not permitted to enter Canaan with the Israelites when Moses brought water out of a rock to quench the people's thirst. Although they had been commanded to speak to the rock, Moses struck it with the staff twice, which was construed as displaying a lack of deference to the .",0.9091,8,,,
+answerable-12759,1,test,answerable,What does Block claim about Menger's stance on state activity?,"Menger seems to defend broader state activity than Hayek—for example, progressive taxation and extensive labour legislation.",12759,Austrian school of economics,53,"When saying that the libertarian political theory is an integral part of the Austrian School and supposing Hayek is not a libertarian, Block excludes Menger from the Austrian School too since Menger seems to defend broader state activity than Hayek—for example, progressive taxation and extensive labour legislation.",0.3636,2,,,
+answerable-12813,1,dev,answerable,What type of material is commonly used to pack an abscess cavity in North America after drainage?,special iodoform-treated cloth,12813,Abscess,24,"In North America, after drainage, an abscess cavity is usually packed, often with special iodoform-treated cloth. This is done to absorb and neutralize any remaining exudate as well as to promote draining and prevent premature closure. Prolonged draining is thought to promote healing. The hypothesis is that though the heart's pumping action can deliver immune and regenerative cells to the edge of an injury, an abscess is by definition a void in which no blood vessels are present. Packing is thought to provide a wicking action that continuously draws beneficial factors and cells from the body into the void that must be healed. Discharge is then absorbed by cutaneous bandages and further wicki",0.6471,5,,,
+answerable-13388,1,test,answerable,By how many meters did the average level of the Caspian Sea rise between 1978 and 1993?,1.5 meters,13388,Geography of Azerbaijan,17,"defects and illnesses. Rising water levels in the Caspian Sea, mainly caused by natural factors exacerbated by man-made structures, have reversed the decades-long drying trend and now threaten coastal areas; the average level rose 1.5 meters between 1978 and 1993. Because of the Nagorno-Karabakh conflict, large numbers of trees were felled, roads were built through pristine areas, and large expanses of agricultural land were occupied by military forces.",0.7647,4,,,
+answerable-14233,1,test,answerable,What did Augustin-Jean Fresnel argue about thin crystals compared to thick ones?,thin crystals were subject to the same laws as thick ones and did not need or allow a separate theory,14233,Augustin-Jean Fresnel,226,"as Biot claimed, and whether the human eye could judge color with sufficient objectivity for the purpose. On the latter question, Fresnel pointed out that different observers may give different names to the same color. Furthermore, he said, a single observer can only compare colors side by side; and even if they are judged to be the same, the identity is of sensation, not necessarily of composition. Fresnel's oldest and strongest point—that thin crystals were subject to the same laws as thick ones and did not need or allow a separate theory—Biot left unanswered.  Arago and Fresnel were seen to have won the debate.",0.5385,2,,,
+answerable-14728,1,dev,answerable,To which family of musical instruments does the accordion belong?,the free-reed aerophone family,14728,Accordion,68,"The accordion belongs to the free-reed aerophone family. Other instruments in this family include the concertina, harmonica, and bandoneon. The concertina and bandoneon do not have the melody–accompaniment duality. The harmoneon is also related and, while having the descant vs. melody dualism, tries to make it less pronounced. The harmonium and American reed organ are in the same family, but are typically larger than an accordion and sit on a surface or the floor.",0.5000,2,,,
+answerable-16330,1,test,answerable,When did Queen Elizabeth II grant a royal pardon to Alan Turing?,24 December 2013,16330,Alan Turing,94,"At the bill's second reading in the House of Commons on 29 November 2013, Conservative MP Christopher Chope objected to the bill, delaying its passage. The bill was due to return to the House of Commons on 28 February 2014, but before the bill could be debated in the House of Commons, the government elected to proceed under the royal prerogative of mercy. On 24 December 2013, Queen Elizabeth II signed a pardon for Turing's conviction for ""gross indecency"", with immediate effect. Announcing the pardon, Lord Chancellor Chris Grayling said Turing deserved to be ""remembered and recognised for his fantastic contribution to the war effort"" and not for his later criminal conviction. The Queen offic",0.6667,3,,,
+answerable-17805,1,test,answerable,When was the canon that Trent later settled largely completed?,by the fifth century,17805,Apocrypha,62,"Explaining the Eastern Orthodox Church's canon is made difficult because of differences of perspective with the Roman Catholic church in the interpretation of how it was done. Those differences (in matters of jurisdictional authority) were contributing factors in the separation of the Roman Catholics and Orthodox around 1054, but the formation of the canon which Trent would later officially definitively settle was largely complete by the fifth century, if not settled, six centuries before the separation. In the eastern part of the church, it took much of the fifth century also to come to agreement, but in the end it was accomplished. The canonical books thus established by the undivided chur",0.7000,2,,,
+answerable-18091,1,test,answerable,What track did Eric Woolfson intend to release from the 'Sicilian' album before he died?,one track,18091,The Alan Parsons Project,24,"In interviews he gave before his death in 2009, Woolfson said he planned to release one track from the ""Sicilian"" album, which in 2008 appeared as a bonus track on a CD re-issue of the Eve album. Sometime later, after he had relocated the original tapes, Parsons reluctantly agreed to release the album and announced that it would finally be released on an upcoming Project box set called The Complete Albums Collection in 2014 for the first time as a bonus disc.",0.6667,4,,,
+answerable-18106,1,dev,answerable,"What does the term ""almost all"" mean in mathematics?",all but a negligible,18106,Almost all,12,"In mathematics, the term ""almost all"" means ""all but a negligible quantity"". More precisely, if  is a set, ""almost all elements of "" means ""all elements of  but those in a negligible subset of "". The meaning of ""negligible"" depends on the mathematical context; for instance, it can mean finite, countable, or null.
+
+In contrast, ""almost no"" means ""a negligible quantity""; that is, ""almost no elements of "" means ""a negligible quantity of elements of "".
+
+Meanings in different areas of mathematics
+
+Prevalent meaning
+
+Throughout mathematics, ""almost all"" is sometimes used to mean ""all (elements of an infinite set) except for finitely many"". This use occurs in philosophy as well. Similarly, ""almost ",0.7778,4,,,
+answerable-18293,1,dev,answerable,What material is used for the lower ground floor of Casa Batlló's façade?,Montjuïc sandstone,18293,Casa Batlló,23,"Exterior façade
+
+The façade has three distinct sections which are harmoniously integrated. The lower ground floor with the main floor and two first-floor galleries are contained in a structure of Montjuïc sandstone with undulating lines. The central part, which reaches the last floor, is a multicolored section with protruding balconies. The top of the building is a crown, like a huge gable, which is at the same level as the roof and helps to conceal the room where there used to be water tanks. This room is currently empty. The top displays a trim with ceramic pieces that has attracted multiple interpretations.
+
+Roof tiles",0.6000,4,,,
+answerable-18369,1,test,answerable,What did Paul Dirac mistakenly identify the negative-energy electrons as?,protons,18369,Antiparticle,22,"But, when lifted out, it would leave behind a hole in the sea that would act exactly like a positive-energy electron with a reversed charge. These holes were interpreted as ""negative-energy electrons"" by Paul Dirac and mistakenly  identified  with protons in his 1930 paper A Theory of Electrons and Protons However, these ""negative-energy electrons"" turned out to be positrons, and not protons.",0.7273,3,,,
+answerable-18736,1,dev,answerable,What is the meaning of the name Allosaurus?,different lizard,18736,Allosaurus,103,"Allosaurus () is an extinct genus of large carnosaurian theropod dinosaur that lived 155 to 145 million years ago during the Late Jurassic period (Kimmeridgian to late Tithonian ages). The name ""Allosaurus"" means ""different lizard"", alluding to its unique (at the time of its discovery) concave vertebrae. It is derived from the Greek words  () (""different"", ""strange"", or ""other"") and  () (""lizard"" or ""reptile""). The first fossil remains that could definitively be ascribed to this genus were described in 1877 by famed paleontologist Othniel Charles Marsh. As one of the first well-known theropod dinosaurs, it has long attracted attention outside of paleontological circles.",0.7500,3,,,
+answerable-19793,1,dev,answerable,What is the scientific genus name assigned to pacas?,Cuniculus,19793,Dasyproctidae,3,"The pacas (genus Cuniculus) are placed by some authorities in Dasyproctidae, but molecular studies have demonstrated they do not form a monophyletic group.
+
+References
+
+External links 
+ Central American agouti at Smithsonian
+ Dasyproctidae at Animaldiversity.org
+ 2014 - Figueira et al. - Carrion consumption by Dasyprocta leporina (Rodentia: Dasyproctidae) and a review of meat use by agoutis
+
+ 
+Hystricognath rodents
+Rodent families
+Extant Chattian first appearances
+Mammals described in 1825",0.3333,1,,,
+answerable-20004,1,test,answerable,What does the abbreviation AV stand for in the context of media?,audiovisual,20004,AV,7,"AV, Av or A.V. may refer to:
+
+Arts and entertainment
+ The abbreviation of audiovisual, possessing both a sound and a visual component
+ A.V. (film), a 2005 Hong Kong film directed by Pang Ho-Cheung
+ Adult video, an alternative name/synonym of a pornographic film
+ AV The Hunt, a 2020 Turkish thriller film directed by Emre Akay",0.4167,2,,,
+answerable-201,1,test,answerable,What is the name of the meteorite impact crater located in Elmore County near Montgomery?,Wetumpka crater,201,Alabama,146,"A -wide meteorite impact crater is located in Elmore County, just north of Montgomery. This is the Wetumpka crater, the site of ""Alabama's greatest natural disaster"". A -wide meteorite hit the area about 80 million years ago. The hills just east of downtown Wetumpka showcase the eroded remains of the impact crater that was blasted into the bedrock, with the area labeled the Wetumpka crater or astrobleme (""star-wound"") because of the concentric rings of fractures and zones of shattered rock that can be found beneath the surface. In 2002, Christian Koeberl with the Institute of Geochemistry University of Vienna published evidence and established the site as the 157th recognized impact crater o",0.8000,4,,,
+answerable-20255,1,test,answerable,Which tertiary amide is an important exception to the low water solubility of tertiary amides?,"N,N-dimethylformamide",20255,Amide,14,"The solubilities of amides and esters are roughly comparable. Typically amides are less soluble than comparable amines and carboxylic acids since these compounds can both donate and accept hydrogen bonds. Tertiary amides, with the important exception of N,N-dimethylformamide, exhibit low solubility in water.
+
+Reactions",0.6667,2,,,
+answerable-20446,1,dev,answerable,Which glacier supplies water to the Oberaarsee in the Bernese Alps?,Oberaargletscher (Upper Aar Glacier),20446,Aare,9,"The name was Latinized as Arula/Arola/Araris.
+
+Course
+
+The Aare rises in the great Aargletschers (Aare Glaciers) of the Bernese Alps, in the canton of Bern and west of the Grimsel Pass. The Finsteraargletscher and Lauteraargletscher come together to form the Unteraargletscher (Lower Aar Glacier), which is the main source of water for the Grimselsee (Lake of Grimsel). The Oberaargletscher (Upper Aar Glacier) feeds the Oberaarsee, which also flows into the Grimselsee. The Aare leaves the Grimselsee just to the east to the Grimsel Hospiz, below the Grimsel Pass, and then flows northwest through the Haslital, forming on the way the magnificent Handegg Waterfall, , past Guttannen.",0.9091,3,,,
+answerable-21866,1,test,answerable,What year was Vietnamese general Võ Nguyên Giáp born?,1911,21866,August 25,48,"1901–present
+1902 – Stefan Wolpe, German-American composer and educator (d. 1972)
+1903 – Arpad Elo, Hungarian-American chess player, created the Elo rating system (d. 1992)
+1905 – Faustina Kowalska, Polish nun and saint (d. 1938)
+1906 – Jim Smith, English cricketer (d. 1979)
+1909 – Ruby Keeler, Canadian-American actress, singer, and dancer (d. 1993)
+  1909   – Michael Rennie, English actor and producer (d. 1971)
+1910 – George Cisar, American baseball player (d. 2010)
+  1910   – Dorothea Tanning, American painter, sculptor, and poet (d. 2012)
+1911 – Võ Nguyên Giáp, Vietnamese general and politician, 3rd Minister of Defence for Vietnam (d. 2013)
+1912 – Erich Honecker, German politician (d. 199",0.6364,5,,,
+answerable-2221,1,dev,answerable,What is the title of Terry O'Neill's 1998 work listed in the references?,Readings on Animal Farm,2221,Animal Farm,81,"References
+
+Explanatory notes
+
+Citations
+
+General sources
+
+Further reading
+ 
+ 
+ O'Neill, Terry, Readings on Animal Farm (1998), Greenhaven Press. .
+
+External links
+
+ 
+ 
+ Animal Farm Book Notes from Literapedia 
+ Excerpts from Orwell's letters to his agent concerning Animal Farm
+ Literary Journal review
+ Orwell's original preface to the book 
+ Animal Farm Revisited by John Molyneux, International Socialism, 44 (1989)
+ Animal Farm at the British Library
+ Animal Farm (1954)",0.5333,2,,,
+answerable-22702,1,test,answerable,Was Alexander Agassiz a Fellow of the American Academy of Arts and Sciences?,Fellows of the American Academy of Arts and Sciences,22702,Alexander Agassiz,16,"1835 births
+1910 deaths
+19th-century American zoologists
+20th-century American zoologists
+American curators
+American ichthyologists
+Agassiz family
+Members of the United States National Academy of Sciences
+Fellows of the American Academy of Arts and Sciences
+Foreign Members of the Royal Society
+Honorary Fellows of the Royal Society of Edinburgh
+Recipients of the Pour le Mérite (civil class)
+Victoria Medal recipients
+Calumet and Hecla Mining Company personnel
+United States Coast Survey personnel
+Harvard John A. Paulson School of Engineering and Applied Sciences alumni
+Swiss emigrants to the United States
+People from Neuchâtel
+People who died at sea
+Members of the Göttingen Academy of Sciences ",0.7692,8,,,
+answerable-22771,1,dev,answerable,When was Antonio Agliardi born and when did he die?,4 September 1832 – 19 March 1915,22771,Antonio Agliardi,4,"Antonio Agliardi (4 September 1832 – 19 March 1915) was an Italian Roman Catholic Cardinal, archbishop, and papal diplomat.
+
+Biography
+Agliardi was born at  Cologno al Serio, in what is now the Province of Bergamo.
+
+He studied theology and canon law, and after acting as parish priest in his native diocese for twelve years was sent by the pope to Canada as a bishop's chaplain. On his return he was appointed secretary to the Congregation of the Propaganda.
+
+In 1884, he was created by Pope Leo XIII Archbishop of Caesarea in partibus and sent to India as an Apostolic Delegate to report on the establishment of the hierarchy there.",0.6000,2,,,
+answerable-22947,1,dev,answerable,What was the birth name of the Roman emperor Nero?,Lucius Domitius Ahenobarbus,22947,Ahenobarbus,1,"Ahenobarbus (Latin, 'red-beard', literally 'bronze-beard'), also spelled Aenobarbus or Ænobarbus, may refer to:
+
+ Gnaeus Domitius Ahenobarbus (disambiguation), Romans
+ Lucius Domitius Ahenobarbus (disambiguation), Romans
+ Lucius Domitius Ahenobarbus, birth name of Nero, Roman emperor 54–68
+ Frederick Barbarossa, known in Latin as Fridericus Ænobarbus, Holy Roman Emperor 1155–1190
+
+See also",0.6000,3,,,
+answerable-22986,1,test,answerable,In what year did Arthur Aikin die?,1854,22986,Arthur Aikin,7,"In order to support himself, outside of his work with the British Mineralogical Society, the London Institution and the Geological Society, Aiken worked as a writer, translator and lecturer to the public and to medical students at Guy's Hospital. His writing and journalism were useful for publicising foreign scientific news to the wider British public. He was also a member of the Linnean Society and in 1820 joined the Institution of Civil Engineers.
+
+He was highly esteemed as a man of sound judgement and wide knowledge. Aikin never married, and died at Hoxton in London in 1854.
+
+Publications",0.2857,1,,,
+answerable-23074,1,test,answerable,What is the title of the work by Pausanias that was translated by W.H.S. Jones and H.A. Ormerod?,Description of Greece,23074,Ajax the Lesser,16,"Pausanias, Description of Greece with an English Translation by W.H.S. Jones, Litt.D., and H.A. Ormerod, M.A., in 4 Volumes. Cambridge, MA, Harvard University Press; London, William Heinemann Ltd. 1918. . Online version at the Perseus Digital Library
+Pausanias, Graeciae Descriptio. 3 vols. Leipzig, Teubner. 1903.  Greek text available at the Perseus Digital Library.
+Publius Ovidius Naso, Metamorphoses translated by Brookes More. Boston, Cornhill Publishing Co. 1922. Online version at the Perseus Digital Library.
+Publius Ovidius Naso, Metamorphoses. Hugo Magnus. Gotha (Germany). Friedr. Andr. Perthes. 1892. Latin text available at the Perseus Digital Library.",0.7143,5,,,
+answerable-23543,1,dev,answerable,"When did Alexander Jagiellon marry Helena, daughter of Ivan III, and where did the ceremony take place?",Vilnius on 15 February 1495,23543,Alexander Jagiellon,8,"The greatest challenge that Alexander faced upon assuming control of the grand duchy was an attack on Lithuania by Grand Duke Ivan III of Russia and his allies, the Tatars of the Crimean Khanate, which commenced shortly after his accession. Ivan III considered himself the heir to the lands of Kievan Rus', and was striving to take back the territory previously gained by Lithuania. Unable to successfully stop the incursions, Alexander sent a delegation to Moscow to make a peace settlement, which was signed in 1494 and ceded extensive land over to Ivan. In an additional effort to instill a peace between the two countries, Alexander was betrothed to Helena, the daughter of Ivan III; they were ma",0.6471,4,,,
+answerable-23622,1,dev,answerable,What rebellion did Alexander II face in 1215 involving Meic Uilleim and MacHeths?,broke into revolt,23622,Alexander II of Scotland,12,"King of Scots
+
+In 1215, the year after his accession, the clans Meic Uilleim and MacHeths, inveterate enemies of the Scottish crown, broke into revolt; but loyalist forces speedily quelled the insurrection. In the same year, Alexander joined the English barons in their struggle against King John of England, and led an army into the Kingdom of England in support of their cause. This action led to the sacking of Berwick-upon-Tweed as John's forces ravaged the north.",0.5385,4,,,
+answerable-24612,1,dev,answerable,What nutrients from sea cage aquaculture can cause algal growth?,nitrogen and phosphorus,24612,Aquaculture,98,"Sea cage aquaculture is responsible for nutrient enrichment of the waters in which they are established. This results from fish wastes and uneaten feed inputs. Elements of most concern are nitrogen and phosphorus which can promote algal growth, including harmful algal blooms which can be toxic to fish. Flushing times, current speeds, distance from the shore and water depth are important considerations when locating sea cages in order to minimize the impacts of nutrient enrichment on coastal ecosystems.",0.7000,3,,,
+answerable-25881,1,dev,answerable,In what year did Ambrosius Autpertus die?,784,25881,Autpert Ambrose,14,"References
+
+Bibliography 
+
+ Paul the Deacon, Historia Langobardorum, VI, 40, in Monumenta Germaniae Historica in usum scholarum, Hannoverae 1878, p. 231.
+
+External links
+
+ Works of Ambrosius Autpertus at the National Library of Portugal
+ 
+ 
+
+730s births
+784 deaths
+Frankish Benedictines
+Year of birth uncertain
+8th-century Frankish writers
+8th-century writers in Latin
+Roman Catholic writers",0.5714,2,,,
+answerable-25965,1,dev,answerable,Which work did Ambrose Traversari render into Latin from Greek in the year 1533?,a life of John Chrysostom,25965,Ambrose Traversari,7,"Works
+His works include a treatise on the Holy Eucharist, one on the Procession of the Holy Spirit, many lives of saints, as well as a history of his term as prior general of the Camaldolese. He also translated from Greek into Latin a life of John Chrysostom (Venice, 1533); the Spiritual Wisdom of John Moschus; The Ladder of Divine Ascent of John Climacus (Venice, 1531), P.G., LXXXVIII.  Between 1424 and 1433 he worked on the translation of the Lives and Opinions of Eminent Philosophers by Diogenes Laërtius, which came to be widely circulated in manuscript form. He also translated four books against the errors of the Greeks, by Manuel Kalekas, Patriarch of Constantinople, a Dominican friar (",0.7143,2,,,
+answerable-25990,1,dev,answerable,Where can the Latin text of Ambrosiaster's Pauline commentary be found?,"in Migne's Patrologia Latina, vol. 17, pp. 48–536",25990,Ambrosiaster,10,"Queis, Dietrich Traugott von, and Augustine. 1972. Ambrosiaster: Quaestiones Veteris et Novi Testamenti. Quaestio 115: De fato. Basel.
+ Souter, Alexander. 1905. A study of Ambrosiaster. Cambridge [Eng.]: The University Press.
+ Souter, Alexander. 1927. The earliest Latin commentaries on the Epistles of St. Paul; a study. Oxford: Clarendon Press.
+
+External links
+
+ The Latin text of Ambrosiaster's Pauline commentary is included (though attributed to Ambrose) in Migne's Patrologia Latina, vol. 17, pp. 48–536. This can be found on Google Books or at Documenta Catholica Omnia.
+ The Latin text of Quaestiones Veteris et Novi Testamenti is included in Patrologia Latina, vol. 35, available at Document",0.9167,8,,,
+answerable-26399,1,dev,answerable,Who succeeded Ancus Marcius as king of Rome?,Lucius Tarquinius Priscus,26399,Ancus Marcius,8,"Ancus Marcius was succeeded by his friend Lucius Tarquinius Priscus, who was ultimately assassinated by the sons of Ancus Marcius. Later, during the Republic and the Empire, the prominent gens Marcia claimed descent from Ancus Marcius.
+
+References
+
+670s BC births
+617 BC deaths
+7th-century BC Romans
+7th-century BC monarchs
+Characters in Book VI of the Aeneid
+Kings of Rome
+Ancus
+Year of birth unknown",0.7500,2,,,
+answerable-26568,1,test,answerable,What is known about the date and location of André de Longjumeau's death?,The date and location of André's death is unknown.,26568,André de Longjumeau,10,"Death
+The date and location of André's death is unknown.
+
+We only know of André through references in other writers: see especially William of Rubruck's in Recueil de voyages, iv. (Paris, 1839), pp. 261, 265, 279, 296, 310, 353, 363, 370; Joinville, ed. Francisque Michel (1858, etc.), pp. 142, etc.; Jean Pierre Sarrasin, in same vol., pp. 254–235; William of Nangis in Recueil des historiens des Gaules, xx. 359–367; Rémusat, Mémoires sur les relations politiques des princes chrétiens… avec les… Mongols (1822, etc.), p. 52.
+
+See also
+Giovanni da Pian del Carpine
+Lawrence of Portugal
+Ascelin of Lombardia
+Simon of St Quentin
+Exploration of Asia
+Franco-Mongol alliance
+
+Notes
+
+References",0.7143,6,,,
+answerable-26686,1,dev,answerable,What criticism did Ammianus make about the behavior of Christian sects toward each other?,He said no wild beasts are so hostile to men as Christian sects in general are to one another.,26686,Ammianus Marcellinus,19,"Ammianus was not blind to the faults of Christians or of pagans and was especially critical of them; he commented that ""no wild beasts are so hostile to men as Christian sects in general are to one another"" and he condemns the emperor Julian for excessive attachment to (pagan) sacrifice, and for his edict effectively barring Christians from teaching posts.
+
+Work",0.3571,2,,,
+answerable-27338,1,test,answerable,What was Ted Williams' profession?,American baseball player,27338,August 30,44,"1918   – Billy Johnson, American baseball player (d. 2006)
+  1918   – Ted Williams, American baseball player and manager (d. 2002)
+1919 – Maurice Hilleman, American microbiologist and vaccinologist (d. 2005)
+  1919   – Wolfgang Wagner, German director and manager (d. 2010)
+  1919   – Kitty Wells, American singer-songwriter and guitarist (d. 2012)
+1920 – Arnold Green, Estonian soldier and politician (d. 2011)
+1922 – Lionel Murphy, Australian jurist and politician, 22nd Attorney-General of Australia (d. 1986)
+  1922   – Regina Resnik, American soprano and actress (d. 2013)
+1923 – Barbara Ansell, English physician and author (d. 2001)
+  1923   – Charmian Clift, Australian journalist and author ",0.4000,2,,,
+answerable-27421,1,dev,answerable,What function does ATP have in extracellular communication between cells?,ATP serves as a neurotransmitter,27421,Adenosine triphosphate,40,"Extracellular signalling and neurotransmission
+Cells secrete ATP to communicate with other cells in a process called purinergic signalling. ATP serves as a neurotransmitter in many parts of the nervous system, modulates ciliary beating, affects vascular oxygen supply etc.  ATP is either secreted directly across the cell membrane through channel proteins or is pumped into vesicles which then fuse with the membrane. Cells detect ATP using the purinergic receptor proteins P2X and P2Y.
+
+Protein solubility 
+ATP has recently been proposed to act as a biological hydrotrope and has been shown to affect proteome-wide solubility.",0.4000,1,,,
+answerable-27695,1,test,answerable,What medication is abbreviated as ASA and known as aspirin?,acetylsalicylic acid,27695,ASA,9,"ASA as an abbreviation or initialism may refer to:
+
+Biology and medicine
+ Accessible surface area of a biomolecule, accessible to a solvent
+ Acetylsalicylic acid, aspirin
+ Advanced surface ablation, refractive eye surgery
+ Anterior spinal artery, the blood vessel which supplies the anterior portion of the spinal cord
+ Antisperm antibodies, antibodies against sperm antigens
+ Argininosuccinic aciduria, a disorder of the urea cycle
+ ASA physical status classification system, rating of patients undergoing anesthesia",0.5000,1,,,
+answerable-29053,1,test,answerable,"What role did Alphonse, Count of Poitiers assume after his mother Blanche of Castile died in 1252?",joint regent with Charles of Anjou,29053,"Alphonse, Count of Poitiers",9,"Later life 
+In 1252, on the death of his mother, Blanche of Castile, Alphonse was joint regent with Charles of Anjou until the return of Louis IX. During that time he took a great part in the campaigns and negotiations which led to the Treaty of Paris in 1259, under which King Henry III of England recognized his loss of continental territory to France (including Normandy, Maine, Anjou, and Poitou) in exchange for France withdrawing support from English rebels.",0.5294,5,,,
+answerable-29222,1,dev,answerable,On which kinds of hardware or communication platforms is ASCII art typically employed?,"typewriters, teleprinters",29222,ASCII art,42,"Uses
+
+ASCII art is used wherever text can be more readily printed or transmitted than graphics, or in some cases, where the transmission of pictures is not possible. This includes typewriters, teleprinters, non-graphic computer terminals, printer separators, in early computer networking (e.g., BBSes), email, and Usenet news messages. ASCII art is also used within the source code of computer programs for representation of company or product logos, and flow control or other diagrams. In some cases, the entire source code of a program is a piece of ASCII art – for instance, an entry to one of the earlier International Obfuscated C Code Contest is a program that adds numbers, but visually looks ",0.3846,2,,,
+answerable-29568,1,dev,answerable,Which university were the researchers who engineered an abzyme that degrades the gp120 CD4 binding site affiliated with?,University Of Texas Medical School at Houston,29568,Abzyme,8,"In a June 2008 issue of the journal Autoimmunity Review, researchers S. Planque, Sudhir Paul, Ph.D, and Yasuhiro Nishiyama, Ph.D of the University Of Texas Medical School at Houston announced that they have engineered an abzyme that degrades the superantigenic region of the gp120 CD4 binding site. This is the one part of the HIV virus outer coating that does not change, because it is the attachment point to T lymphocytes, the key cell in cell-mediated immunity. Once infected by HIV, patients produce antibodies to the more changeable parts of the viral coat. The antibodies are ineffective because of the virus' ability to change their coats rapidly. Because this protein gp120 is necessary for ",0.7222,6,,,
+answerable-29670,1,dev,answerable,"What word, introduced in 1990, replaced the term allele for sequences at the same locus in different strains that have no similarity?",idiomorph,29670,Allele,15,"Idiomorph
+The term ""idiomorph"", from Greek 'morphos' (form) and 'idio' (singular, unique), was introduced in 1990 in place of ""allele"" to denote sequences at the same locus in different strains that have no sequence similarity and probably do not share a common phylogenetic relationship. It is used mainly in the genetic research of mycology.
+
+See also
+
+References and notes
+
+External links
+
+ ALFRED: The ALlele FREquency Database
+
+Classical genetics
+Genetic genealogy",0.8182,11,,,
+answerable-30001,1,dev,answerable,What gas did Alessandro Volta discover after reading Benjamin Franklin's paper?,methane,30001,Alessandro Volta,20,"In the years between 1776 and 1778, Volta studied the chemistry of gases. He researched and discovered methane after reading a paper by Benjamin Franklin of the United States on ""flammable air"". In November 1776, he found methane in the marshes of Angera on Lake Maggiore, and by 1778 he managed to isolate it. He devised experiments such as the ignition of methane by an electric spark in a closed vessel.
+
+Volta also studied what we now call electrical capacitance, developing separate means to study both electrical potential difference (V) and charge (Q), and discovering that for a given object, they are proportional. This is called Volta's Law of Capacitance, and for this work the unit of ele",0.6667,2,,,
+answerable-30271,1,test,answerable,What are the various things the term Attorney can refer to?,"Lawyer; Attorney at law, in some jurisdictions; Attorney, one who has power of attorney; The Attorney, a 2013 South Korean film",30271,Attorney,1,"Attorney may refer to:
+
+ Lawyer
+ Attorney at law, in some jurisdictions
+ Attorney, one who has power of attorney
+ The Attorney, a 2013 South Korean film
+
+See also 
+
+ Attorney general, the principal legal officer of (or advisor to) a government
+ Attorney's fee, compensation for legal services 
+ Attorney–client privilege
+ Clusia rosea, Scotch attorney, a tropical and sub-tropical flowering plant species",0.4545,2,,,
+answerable-30486,1,dev,answerable,What does the word aeon originally mean?,"life, vital force, being, generation, or a period of time",30486,Aeon,5,"The word aeon , also spelled eon (in American and Australian English), originally meant ""life"", ""vital force"" or ""being"", ""generation"" or ""a period of time"", though it tended to be translated as ""age"" in the sense of  ""ages"", ""forever"", ""timeless"" or ""for eternity"". It is a Latin transliteration from the ancient Greek word  (), from the archaic  () meaning ""century"". In Greek, it literally refers to the timespan of one hundred years. A cognate Latin word  or  (cf. ) for ""age"" is present in words such as longevity and mediaeval.",0.5714,3,,,
+answerable-31051,1,test,answerable,What does absolute magnitude measure in astronomy?,a measure of the intrinsic brightness of an object,31051,Apparent magnitude,28,"Absolute magnitude
+
+While apparent magnitude is a measure of the brightness of an object as seen by a particular observer, absolute magnitude is a measure of the intrinsic brightness of an object.  Flux decreases with distance according to an inverse-square law, so the apparent magnitude of a star depends on both its absolute brightness and its distance (and any extinction). For example, a star at one distance will have the same apparent magnitude as a star four times as bright at twice that distance.  In contrast, the intrinsic brightness of an astronomical object, does not depend on the distance of the observer or any extinction.",0.7143,2,,,
+answerable-31070,1,test,answerable,Which Greek astronomer established the numerical scale for describing star brightness?,Hipparchus,31070,Absolute magnitude,34,"Apparent magnitude 
+
+The Greek astronomer Hipparchus established a numerical scale to describe the brightness of each star appearing in the sky. The brightest stars in the sky were assigned an apparent magnitude , and the dimmest stars visible to the naked eye are assigned . The difference between them corresponds to a factor of 100 in brightness. For objects within the immediate neighborhood of the Sun, the absolute magnitude  and apparent magnitude  from any distance  (in parsecs, with 1 pc = 3.2616 light-years) are related by
+
+where  is the radiant flux measured at distance  (in parsecs),  the radiant flux measured at distance . Using the common logarithm, the equation can be written as",0.8182,2,,,
+answerable-31708,1,dev,answerable,What is the name of the house-sized split boulder that astronaut Eugene Cernan named after his daughter?,Tracy's Rock (or Split Rock),31708,Apollo 17,112,"The third moonwalk, the last of the Apollo program, began at 5:25 p.m. EST on December 13. Cernan and Schmitt rode the rover northeast of the landing site, exploring the base of the North Massif and the Sculptured Hills. Stopping at station 6, they examined a house-sized split boulder dubbed Tracy's Rock (or Split Rock), after Cernan's daughter. The ninth and final planned station was conducted at Van Serg crater. The crew collected  of lunar samples and took another nine gravimeter measurements. Schmitt had seen a fine-grained rock, unusual for that vicinity, earlier in the mission and had stood it on its edge; before closing out the EVA, he went and got it. Subsequently, designated Sample ",0.6667,4,,,
+answerable-32263,1,test,answerable,What is the Microsoft web-scripting interface abbreviated as ASP?,Active Server Pages,32263,ASP,4,"ASP may refer to:
+
+Combat
+ ASP pistol
+ ASP, Inc., law enforcement weapon manufacturer
+ A type of extending baton
+ Ammunition Supply Point, military storage facility for live ammunition and explosives
+
+Computing
+ Active Server Pages, a web-scripting interface by Microsoft
+ ASP.NET, a web-application framework by Microsoft
+ Advanced Simple Profile, an MPEG-4 video codec profile
+ Answer set programming, a declarative programming paradigm
+ Application service provider, to customers over a network
+ AppleTalk Session Protocol
+ Association of Software Professionals
+ Attached Support Processor, IBM hardware system
+ Auxiliary storage pool, a feature of the IBM operating system
+
+Education
+ American Sc",0.6000,3,,,
+answerable-32300,1,dev,answerable,What does a Gröbner basis consist of in algebraic geometry?,a system of generators of a polynomial ideal whose computation allows the deduction of many properties of the affine algebraic variety defined by the ideal,32300,Algebraic geometry,69,"Since then, most results in this area are related to one or several of these items either by using or improving one of these algorithms, or by finding algorithms whose complexity is simply exponential in the number of the variables.
+
+A body of mathematical theory complementary to symbolic methods called numerical algebraic geometry has been developed over the last several decades.  The main computational method is homotopy continuation.  This supports, for example, a model of floating point computation for solving problems of algebraic geometry.
+
+Gröbner basis
+
+A Gröbner basis is a system of generators of a polynomial ideal whose computation allows the deduction of many properties of the aff",0.7273,4,,,
+answerable-32412,1,dev,answerable,Which city did Money magazine name the second‑best big city in its 2006 Best Places to Live ranking?,Austin,32412,"Austin, Texas",167,"According to the Nielsen Company, adults in Austin read and contribute to blogs more than those in any other U.S. metropolitan area. Austin residents have the highest Internet usage in all of Texas. In 2013, Austin was the most active city on Reddit, having the largest number of views per capita. Austin was selected as the No. 2 Best Big City in ""Best Places to Live"" by Money magazine in 2006, and No. 3 in 2009, and also the ""Greenest City in America"" by MSN.",0.6842,4,,,
+answerable-33550,1,dev,answerable,Who edited the first volume of Stephani Byzantii Ethnica?,"Margarethe Billerbeck, in collaboration with Jan Felix Gaertner, Beatrice Wyss and Christian Zubler",33550,Ares,58,"Stephanus of Byzantium, Stephani Byzantii Ethnica: Volumen I Alpha - Gamma, edited by Margarethe Billerbeck, in collaboration with Jan Felix Gaertner, Beatrice Wyss and Christian Zubler, De Gruyter, 2006. . Online version at De Gruyter. Google Books.
+ Tripp, Edward, Crowell's Handbook of Classical Mythology, Thomas Y. Crowell Co; First edition (June 1970). . Internet Archive.",0.6667,3,,,
+answerable-33775,1,dev,answerable,What customer features does the ANAC system bypass for phone company technicians?,"unlisted numbers, caller ID blocking, and outgoing call blocking",33775,Automatic number announcement circuit,7,"Automatic number announcement systems are based on automatic number identification. They are intended for use by phone company technicians, the ANAC system bypasses customer features, such as unlisted numbers, caller ID blocking, and outgoing call blocking. Installers of multi-line business services where outgoing calls from all lines display the company's main number on call display can use ANAC to identify a specific line in the system, even if CID displays every line as ""line one"".
+
+Most ANAC systems are provider-specific in each wire center, while others are regional or state-/province- or area-code-wide. No official lists of ANAC numbers are published, as telephone companies guard again",0.7500,3,,,
+answerable-34442,1,test,answerable,Which Greek translation of the Jewish scriptures could the author of Acts have accessed?,the Septuagint,34442,Acts of the Apostles,45,"(Romulus for Dionysius, Moses for Josephus, Jesus for Luke) and like them he tells how the founder is born from God, taught authoritatively, and appeared to witnesses after death before ascending to heaven. By and large the sources for Acts can only be guessed at, but the author would have had access to the Septuagint (a Greek translation of the Jewish scriptures), the Gospel of Mark, and either the hypothetical collection of ""sayings of Jesus"" called the Q source or the Gospel of Matthew. He transposed a few incidents from Mark's gospel to the time of the Apostles—for example, the material about ""clean"" and ""unclean"" foods in Mark 7 is used in Acts 10, and Mark's account of the accusation t",0.7857,6,,,
+answerable-34885,1,test,answerable,When did the Phoenix/Arizona Cardinals change their geographic name to the Arizona Cardinals?,"March 17, 1994",34885,Arizona Cardinals,44,"Phoenix/Arizona Cardinals (1988–present) 
+Not long after the end of the 1987 NFL season, Bidwill agreed to move to Phoenix on a handshake deal with state and local officials, and the team became the Phoenix Cardinals (the franchise has never played in the city of Phoenix proper; however, there are several NFL teams which do not play in their market's central cities). The team changed their geographic name to the Arizona Cardinals on March 17, 1994. The 1998 NFL season saw the Cardinals break two long droughts, qualifying for the playoffs for the first time in 16 years. The team got their first postseason win since 1947 by defeating the Dallas Cowboys 20–7 in the wild-card round of the playof",0.7857,7,,,
+answerable-35448,1,dev,answerable,What historical empire does the name Abyssinia refer to?,the Ethiopian Empire,35448,Abyssinia (disambiguation),2,"Abyssinia is a historical name for the Ethiopian Empire.
+
+Abyssinia may also refer to:
+
+Arts and media 
+Abyssinia, a theatrical show by Bert Williams
+ Abyssinia (musical), a show first staged in 1987
+ Abyssinia (1906 musical), 1906 Broadway musical by Will Marion Cook, Bert Williams, Jesse A. Shipp, and Alex Rogers
+ ""Abyssinia"", a song by the Patti Smith Group on Radio Ethiopia
+Abyssinia, a 2003 novel by Ursula Dubosarsky
+ ""Abyssinia, Henry"", an episode of the television series M*A*S*H
+
+Languages
+Abyssinian languages, family of languages spoken in Ethiopia, Eritrea, and Sudan
+
+People
+Abyssinian peoples, ethnic or pan-ethnic identifier used to refer to Ethiopians and Eritreans",0.7778,2,,,
+answerable-36174,1,test,answerable,What position did Anton Drexler hold after Hitler rejoined the party in 1921?,honorary president,36174,Anton Drexler,10,"Following an intraparty dispute, Hitler angrily tendered his resignation on 11 July 1921. Drexler and the members of the party's governing committee realised that the resignation of their leading public figure and speaker would mean the end of the party. So Dietrich Eckart was asked by the Party leadership to speak with Hitler and relay the conditions in which he would agree to return. Hitler announced he would rejoin the party on the condition that he would replace Drexler as party chairman, with dictatorial powers and the title of ""Führer"", and that the party headquarters would remain in Munich. The committee agreed and he rejoined the party as member 3,680. Drexler was thereafter moved to",0.6154,3,,,
+answerable-37460,1,dev,answerable,What was the target of the United States Army Air Forces bomber aircraft that bombed Mortsel in 1943?,the Erla factory,37460,April 5,82,"1943 – World War II: United States Army Air Forces bomber aircraft accidentally cause more than 900 civilian deaths, including 209 children, and 1,300 wounded among the civilian population of the Belgian town of Mortsel. Their target was the Erla factory one kilometer from the residential area hit.
+1945 – Cold War: Yugoslav leader Josip Broz Tito signs an agreement with the Soviet Union to allow ""temporary entry of Soviet troops into Yugoslav territory"".
+1946 – Soviet troops end their year-long occupation of the Danish island of Bornholm.
+  1946   – A Fleet Air Arm Vickers Wellington crashes into a residential area in Rabat, Malta during a training exercise, killing all 4 crew members and 16",0.8333,7,,,
+answerable-37556,1,test,answerable,In what year was Harry Agganis born?,1929,37556,April 20,33,"1929 – Harry Agganis, American baseball and football player (d. 1955)
+  1929   – Bobby Hollander, American film director, actor, and magazine publisher (d. 2002)
+1930 – Dwight Gustafson, American composer and conductor (d. 2014)
+  1930   – Antony Jay, English director and screenwriter (d. 2016)
+1931 – Michael Allenby, 3rd Viscount Allenby, English lieutenant and politician (d. 2014)
+  1931   – John Eccles, 2nd Viscount Eccles, English businessman and politician
+1932 – Myriam Bru, French actress
+1936 – Lisa Davis, English-American actress
+  1936   – Pauli Ellefsen, Faroese technician, surveyor, and politician, 6th Prime Minister of the Faroe Islands (d. 2012)
+  1936   – Pat Roberts, American ",0.2857,2,,,
+answerable-37800,1,dev,answerable,What is the dominant coat color allele in Arctic foxes?,blue allele,37800,Arctic fox,41,"The Arctic fox lives in some of the most frigid extremes on the planet, but they do not start to shiver until the temperature drops to . Among its adaptations for survival in the cold is its dense, multilayered pelage, which provides excellent insulation. Additionally, the Arctic fox is the only canid whose foot pads are covered in fur. There are two genetically distinct coat color morphs: white and blue. The white morph has seasonal camouflage, white in winter and brown along the back with light grey around the abdomen in summer. The blue morph is often a dark blue, brown, or grey color year-round. Although the blue allele is dominant over the white allele, 99% of the Arctic fox population ",0.8000,2,,,
+answerable-37827,1,dev,answerable,What is the Anglo-Saxon model?,modern macroeconomic term,37827,Anglo-Saxon (disambiguation),1,"Anglo-Saxons were Germanic tribes that settled in Britain and founded England.
+
+Anglo-Saxon may also refer to:
+
+ Anglo-Saxon (anthropology) or Nordic race, outdated racial concept
+ Anglo-Saxon England, the history of Anglo-Saxons
+ Anglo-Saxon model, modern macroeconomic term
+ Anglo-Saxon world, modern societies based on or influenced by English customs
+ Old English or Anglo-Saxon, the earliest historical form of the English language
+ , one of several ships
+ White Anglo-Saxon Protestant, sociological term in the U.S.
+ Anglo-Saxons (slur), a derogatory term for English-speaking countries used in Russian propaganda
+ CSS Anglo-Saxon, a Confederate warship
+
+See also
+ 
+ Anglo (disambiguation), a p",0.6667,3,,,
+answerable-3788,1,test,answerable,What script is the South Arabian alphabet a sister to?,Phoenician alphabet,3788,Alphabet,57,"The South Arabian alphabet, a sister script to the Phoenician alphabet, is the script from which the Ge'ez alphabet, an abugida, a writing system where consonant-vowel sequences are written as units, which was used around the horn of Africa, descended. Vowel-less alphabets are called abjads, currently exemplified in others such as Arabic, Hebrew, and Syriac. The omission of vowels was not always a satisfactory solution due to the need of preserving sacred texts. ""Weak"" consonants are used to indicate vowels. These letters have a dual function since they can also be used as pure consonants.",0.9000,6,,,
+answerable-38075,1,test,answerable,On what date did the 2016 Davao City bombing happen?,"September 2, 2016",38075,Abu Sayyaf,107,"2016 Davao City bombing
+
+On September 2, 2016, an explosion occurred at a night market in Davao City, Philippines killing at least 15 and injuring 70. Shortly before the bombing, Abu Sayyaf made a threat following the intensified military operation against them. Abu Sayyaf spokesperson Abu Rami was reported to claim responsibility. He later denied the report and any involvement, saying a group allied to them; the Daulat Ul-Islamiya were responsible. Although the Abu Sayyaf spokesman denied involvement, the Philippine government blame the group.
+
+2019 Jolo Cathedral bombings",0.6000,4,,,
+answerable-38593,1,test,answerable,What position did Peter MacKay hold in the Canadian government?,"lawyer, Canadian Minister of National Defense",38593,Acadia University,32,"Joanne Kelly, Actress
+ Kenneth Komoski, Educator
+ David H. Levy, astronomer
+ Peter MacKay, lawyer, Canadian Minister of National Defense
+ Henry Poole MacKeen, Lieutenant-Governor of Nova Scotia
+ Paul Masotti, football player
+ Harrison McCain, industrialist
+ Donald Oliver, Canadian senator
+ Henry Nicholas Paint (1830–1921), member of Parliament, merchant, landowner,
+ Freeman Patterson, photographer, writer
+ Robert Pope, Visual artist author,
+ Keith R. Porter, Cell Biologist
+ Heather Rankin, singer-songwriter, member of The Rankin Family
+ Perry F. Rockwood, radio evangelist
+ Erin Roger, scientist
+ Jacob Gould Schurman, President of Cornell University
+ Roger Tomlinson (1933–2014), geographer an",0.4000,2,,,
+answerable-38816,1,dev,answerable,From which language does the English term 'accusative' originate?,Latin,38816,Accusative case,15,"The English term, ""accusative"", derives from the Latin , which, in turn, is a translation of the Greek . The word can also mean ""causative"", and that might have derived from the Greeks, but the sense of the Roman translation has endured and is used in some other modern languages as the grammatical term for this case, for example in Russian ().",0.6667,4,,,
+answerable-39075,1,dev,answerable,What did Eddington demonstrate was necessary to prevent collapse of a star?,radiation pressure,39075,Arthur Eddington,57,"Eddington also investigated the interior of stars through theory, and developed the first true understanding of stellar processes. He began this in 1916 with investigations of possible physical explanations for Cepheid variable stars. He began by extending Karl Schwarzschild's earlier work on radiation pressure in Emden polytropic models. These models treated a star as a sphere of gas held up against gravity by internal thermal pressure, and one of Eddington's chief additions was to show that radiation pressure was necessary to prevent collapse of the sphere. He developed his model despite knowingly lacking firm foundations for understanding opacity and energy generation in the stellar inter",0.7500,6,,,
+answerable-39160,1,test,answerable,What spreadsheet program launched in mid-1979 is credited as the defining killer app in the microcomputer industry?,VisiCalc,39160,Apple II,39,"Although it sold well from the launch, the initial market was to hobbyists and computer enthusiasts. Sales expanded exponentially into the business and professional market, when the spreadsheet program VisiCalc was launched in mid-1979. VisiCalc is credited as the defining killer app in the microcomputer industry.",0.9444,11,,,
+answerable-39232,1,test,answerable,Which countries developed assault guns during World War II?,Nazi Germany and the Soviet Union,39232,Assault gun,17,"History
+
+World War II 
+
+Assault guns were primarily developed during World War II by the forces of Nazi Germany and the Soviet Union. Early in the war, the Germans began to create makeshift assault guns by mounting their infantry support weapons on the bed of a truck or on obsolete tanks with the turret removed. Later in the war, both the Germans and the Soviets introduced fully armoured purpose-built assault guns into their arsenals.",0.7778,4,,,
+answerable-39286,1,test,answerable,What was the armament of the British Churchill 3-inch Gun Carrier?,a 3-inch anti-aircraft gun,39286,Tank destroyer,58,"The closest the British came to developing an armoured tank destroyer in the vein of the German Jagdpanzers or Soviet ISU series was the Churchill 3-inch Gun Carrier—a Churchill tank chassis with a boxy superstructure in place of the turret and mounting a 3-inch anti-aircraft gun. Although a number were ordered and fifty delivered in 1942, they were not put into service as the immediate threat passed. The design was rejected in favor of developing a 17 pounder armed Cromwell tank variant, ultimately leading to the Comet tank. The Tortoise ""heavy assault tank"", intended for use in breaking through fixed defensive lines, was well armoured and had a very powerful 32-pounder (94 mm) gun, but did",0.8333,5,,,
+answerable-39579,1,dev,answerable,What was Titus's nationality and where was he originally from?,"Greek, apparently from Crete",39579,Saint Titus,8,"Life
+Titus was a Greek, apparently from Crete who is said to have studied Greek philosophy and poetry in his early years. He seems to have been converted by Paul, whereupon he served as Paul's secretary and interpreter. In the year 49, Titus accompanied Paul to the council held at Jerusalem, on the subject of the Mosaic rites.",0.6364,1,,,
+answerable-39854,1,dev,answerable,What official name is given to the facility known as Area 51?,Homey Airport,39854,Area 51,74,"Area 51 is the common name of a highly classified United States Air Force (USAF) facility within the Nevada Test and Training Range. A remote detachment administered by Edwards Air Force Base, the facility is officially called Homey Airport  or Groom Lake (after the salt flat next to its airfield). Details of its operations are not made public, but the USAF says that it is an open training range, and it is commonly thought to support the development and testing of experimental aircraft and weapons systems. The USAF and CIA acquired the site in 1955, primarily for flight testing the Lockheed U-2 aircraft.",0.5833,2,,,
+answerable-40081,1,dev,answerable,What suffix is used to form the ablative case in Turkish?,-den,40081,Ablative case,12,"Өй - өйдән
+House - from/off the house
+
+Turkish
+The ablative in Turkish (-den hali or ayrılma hali) is expressed through the suffix -den (which changes to -dan, -ten or -tan to accommodate the vowel and voicing harmony):
+
+Ev – evden
+House – from/off the house
+
+At – attan
+Horse – from/off the horse
+
+Taşımak – taşımaktan
+To carry – from/off carrying
+
+Ses – sesten
+Sound/volume – from/off sound/volume
+
+In some situations simple ablative can have a ""because of"" meaning; in these situations, ablative can be optionally followed by the postposition dolayı ""because of"".
+
+Yüksek sesten (dolayı) rahatsız oldum. / I was uneasy because of high volume.
+
+Tungusic",0.6364,2,,,
+answerable-41853,1,test,answerable,What role did Alban Berg have in the Society for Private Musical Performances?,He helped Schoenberg run his Society for Private Musical Performances,41853,Alban Berg,25,"Wozzeck (1917–1924) and Lulu (1928–1929)
+From 1915 to 1918 Berg served in the Austro-Hungarian Army. During a period of leave in 1917 he accelerated work on his first opera, Wozzeck. After the end of World War I, he settled again in Vienna, where he taught private pupils. He also helped Schoenberg run his Society for Private Musical Performances, which sought to create the ideal environment for the exploration and appreciation of unfamiliar new music by means of open rehearsals, repeat performances, and the exclusion of professional critics.",0.6154,5,,,
+answerable-42123,1,test,answerable,What socially conservative stance did Ann Widdecombe hold regarding abortion while serving as an MP?,opposition to abortion,42123,Ann Widdecombe,52,"Political views
+Social issues
+As an MP, Widdecombe expressed socially conservative views, including opposition to abortion; it was understood during her time in frontline politics that she would not become Health Secretary as long as this involved responsibility for abortions. Although a committed Christian, she characterised the issue as one of life and death on which her view had been the same when she was agnostic and was a member of the Society for the Protection of Unborn Children while studying at Oxford. During Parliament, Widdecombe was a member of the Pro-Life All Party Parliamentary Group, which met with SPUC over concerns the organisation's more strident approach to abortion polic",0.5333,3,,,
+answerable-42363,1,test,answerable,What is the name of the American R&B group made up of five brothers?,AUDIO (group),42363,Audio,2,"Entertainment
+AUDIO (group), an American R&B band of 5 brothers formerly known as TNT Boyz and as B5
+Audio (album), an album by the Blue Man Group
+Audio (magazine), a magazine published from 1947 to 2000
+Audio (musician), British drum and bass artist
+""Audio"" (song), a song by LSD
+
+Computing
+, an HTML element, see HTML5 audio
+
+See also
+Acoustic (disambiguation)
+Audible (disambiguation)
+Audiobook
+Radio broadcasting
+Sound recording and reproduction
+Sound reinforcement",0.6000,3,,,
+answerable-42386,1,test,answerable,How many clicks down and right are required to adjust a milliradian scope by 0.9 mrad down and 0.4 mrad right?,9 clicks down and 4 clicks right,42386,Minute and second of arc,34,"Another common system of measurement in firearm scopes is the milliradian (mrad). Zeroing an mrad based scope is easy for users familiar with base ten systems. The most common adjustment value in mrad based scopes is  mrad (which approximates  MOA).
+ To adjust a  mrad scope 0.9 mrad down and 0.4 mrad right, the scope needs to be adjusted 9 clicks down and 4 clicks right (which equals approximately 3 and 1.5 MOA respectively).",0.7826,9,,,
+answerable-4967,1,dev,answerable,What was the size of Albert Sidney Johnston's force after the fall of Fort Donelson?,"barely 17,000 men",4967,Albert Sidney Johnston,72,"Johnston was in a perilous situation after the fall of Ft. Donelson and Henry; with barely 17,000 men to face an overwhelming concentration of Union force, he hastily fled south into Mississippi by way of Nashville and then into northern Alabama. Johnston himself retreated with the force under his personal command, the Army of Central Kentucky, from the vicinity of Nashville. With Beauregard's help, Johnston decided to concentrate forces with those formerly under Polk and now already under Beauregard's command at the strategically located railroad crossroads of Corinth, Mississippi, which he reached by a circuitous route. Johnston kept the U.S. forces, now under the overall command of Maj. G",0.6875,4,,,
+answerable-5344,1,dev,answerable,Which city did Ahmad Shah Durrani conquer in the year 1750?,Herat,5344,Afghanistan,168,"After the death of Nader Shah in 1747, Ahmad Shah Durrani had returned to Kandahar with a contingent of 4,000 Pashtuns. The Abdalis had ""unanimously accepted"" Ahmad Shah as their new leader. With his ascension in 1747, Ahmad Shah had led multiple campaigns against the Mughal Empire, Maratha Empire, and then-receding Afsharid Empire. Ahmad Shah had captured Kabul and Peshawar from the Mughal appointed governor, Nasir Khan. Ahmad Shah had then conquered Herat in 1750, and had also captured Kashmir in 1752. Ahmad Shah had launched two campaigns into Khorasan, 1750–1751 and 1754–1755. His first campaign had seen the siege of Mashhad, however, he was forced to retreat after four months. In Novemb",0.6364,3,,,
+answerable-5670,1,dev,answerable,What is Allah described as in Islam?,"the unique, omnipotent and only deity and creator of the universe",5670,Allah,34,"Islam
+
+In Islam, Allah is the unique, omnipotent and only deity and creator of the universe and is equivalent to God in other Abrahamic religions. Allah is usually seen as the personal name of God, a notion which became disputed in contemporary scholarship, including the question, whether or not the word Allah should be translated as God.",0.7143,2,,,
+answerable-5696,1,dev,answerable,Who is the current editor-in-chief of the journal Algorithms?,Frank Werner (Otto-von-Guericke-Universität Magdeburg),5696,Algorithms (journal),2,"Algorithms is a monthly peer-reviewed open-access scientific journal of mathematics, covering design, analysis, and experiments on algorithms. The journal is published by MDPI and was established in 2008. The founding editor-in-chief was Kazuo Iwama (Kyoto University). From May 2014 to September 2019, the editor-in-chief was Henning Fernau (Universität Trier). The current editor-in-chief is Frank Werner (Otto-von-Guericke-Universität Magdeburg).
+
+Abstracting and indexing
+According to the Journal Citation Reports, the journal has a 2022 impact factor of 2.3.
+The journal is abstracted and indexed in:
+
+See also
+Journals with similar scope include:
+ACM Transactions on Algorithms
+Algorithmica
+Jou",0.9091,5,,,
+answerable-6373,1,dev,answerable,How is the ampere defined after the 2019 redefinition of the SI base units?,by fixing the elementary charge to be exactly,6373,Ampere,12,"As of the 2019 redefinition of the SI base units, the ampere is defined by fixing the elementary charge  to be exactly  (coulomb), which means an ampere is an electric current equivalent to  elementary charges moving every  seconds or  elementary charges moving in a second. Prior to the redefinition the ampere was defined as the current passing through 2 parallel wires 1 metre apart that produces a magnetic force of  newtons per metre.",0.8571,8,,,
+answerable-6528,1,dev,answerable,What extinct seed plant groups are mentioned as possibly part of the anthophyte group?,"glossopterids, corystosperms, Petriellales, Pentoxylales, Bennettitales and Caytoniales",6528,Anthophyta,2,"Some more recent studies have used the word anthophyte to describe a hypothetical group which includes the angiosperms and a variety of extinct seed plant groups (with various suggestions including at least some of the following groups: glossopterids, corystosperms, Petriellales Pentoxylales, Bennettitales and Caytoniales), but not the Gnetales.
+
+References
+
+Historically recognized plant taxa",0.5714,4,,,
+answerable-6816,1,test,answerable,Which genera in Asparagales can become massive trees?,"Agave, Yucca, Aloe, Dracaena, Nolina and Cordyline",6816,Asparagales,55,"Most monocots are unable to thicken their stems once they have formed, since they lack the cylindrical meristem present in other angiosperm groups. Asparagales have a method of secondary thickening which is otherwise only found in Dioscorea (in the monocot order Disoscoreales). In a process called 'anomalous secondary growth', they are able to create new vascular bundles around which thickening growth occurs. Agave, Yucca, Aloe, Dracaena, Nolina and Cordyline can become massive trees, albeit not of the height of the tallest dicots, and with less branching. Other genera in the order, such as Lomandra and Aphyllanthes, have the same type of secondary growth but confined to their underground st",1.0000,4,,,
+answerable-6881,1,test,answerable,How many genera are in the family Asteraceae within the core Asterales?,about sixteen hundred genera,6881,Asterales,10,"Biogeography
+The core Asterales are Stylidiaceae (six genera), APA clade (Alseuosmiaceae, Phellinaceae and Argophyllaceae, together seven genera), MGCA clade (Menyanthaceae, Goodeniaceae, Calyceraceae, in total twenty genera), and Asteraceae (about sixteen hundred genera). Other Asterales are Rousseaceae (four genera), Campanulaceae (eighty-four genera) and Pentaphragmataceae (one genus).
+
+All Asterales families are represented in the Southern Hemisphere; however, Asteraceae and Campanulaceae are cosmopolitan and Menyanthaceae nearly so.",0.6667,3,,,
+answerable-7004,1,test,answerable,What term is primarily used in United States jurisdictions to describe a defendant's opportunity to address the court?,allocution,7004,Allocution,4,"The term ""allocution"" is used generally only in jurisdictions in the United States, but there are vaguely similar processes in other common law countries. In many other jurisdictions, it is for the defense lawyer to mitigate on their client's behalf, and the defendant rarely has the opportunity to speak.",0.6842,2,,,
+answerable-7021,1,dev,answerable,What does the apostille certify for documents like affidavits used internationally?,certifying the legalization of a document for international use,7021,Affidavit,16,"The acceptance of an affidavit by one society does not confirm its acceptance as a legal document in other jurisdictions. Equally, the acceptance that a lawyer is an officer of the court (for swearing the affidavit) is not a given. This matter is addressed by the use of the apostille, a means of certifying the legalization of a document for international use under the terms of the 1961 Hague Convention Abolishing the Requirement of Legalization for Foreign Public Documents. Documents which have been notarized by a notary public, and certain other documents, and then certified with a conformant apostille, are accepted for legal use in all the nations that have signed the Hague Convention. Thu",0.6364,2,,,
+answerable-7787,1,test,answerable,"After moving down the Nišava River, which cities did the Huns take?","Serdica (Sofia), Philippopolis (Plovdiv), and Arcadiopolis (Lüleburgaz)",7787,Attila,53,"Advancing along the Nišava River, the Huns next took Serdica (Sofia), Philippopolis (Plovdiv), and Arcadiopolis (Lüleburgaz). They encountered and destroyed a Roman army outside Constantinople but were stopped by the double walls of the Eastern capital. They defeated a second army near Callipolis (Gelibolu).",0.4615,4,,,
+answerable-8217,1,test,answerable,What 1937 disaster led to the decline of Zeppelins?,the Hindenburg disaster in 1937,8217,Aircraft,50,"were produced, the Zeppelins being the largest and most famous. There were still no fixed-wing aircraft or non-rigid balloons large enough to be called airships, so ""airship"" came to be synonymous with these aircraft. Then several accidents, such as the Hindenburg disaster in 1937, led to the demise of these airships. Nowadays a ""balloon"" is an unpowered aerostat and an ""airship"" is a powered one.",0.7778,3,,,
+answerable-9686,1,dev,answerable,What system did Van Vogt's first story's characters use to analyze alien behavior?,Nexialism,9686,A. E. van Vogt,41,"Van Vogt was also always interested in the idea of all-encompassing systems of knowledge (akin to modern meta-systems).  The characters in his very first story used a system called ""Nexialism"" to analyze the alien's behavior. Around this time, he became particularly interested in the general semantics of Alfred Korzybski.",0.8000,2,,,
+answerable-971,1,dev,answerable,At which institution did Alain Connes hold the Léon Motchane Chair starting in 1979?,IHES,971,Alain Connes,8,"In 1976 he returned to France and worked as professor at Pierre and Marie Curie University until 1980 and at CNRS between 1981 and 1984. Moreover, since 1979 he holds the Léon Motchane Chair at IHES. From 1984 until his retirement in 2017 he held the chair of Analysis and Geometry at Collège de France.
+
+In parallel, he was awarded a distinguished professorship at Vanderbilt University between 2003 and 2012, and at Ohio State University between 2012 and 2021.
+
+In 2000 he was an invited professor at the Conservatoire national des arts et métiers.",0.5333,5,,,
+answerable-9922,1,dev,answerable,What cofactor for pyruvate dehydrogenase does arsenic inhibit?,lipoic acid,9922,Arsenic,96,"Arsenic disrupts ATP production through several mechanisms. At the level of the citric acid cycle, arsenic inhibits lipoic acid, which is a cofactor for pyruvate dehydrogenase. By competing with phosphate, arsenate uncouples oxidative phosphorylation, thus inhibiting energy-linked reduction of NAD+, mitochondrial respiration and ATP synthesis. Hydrogen peroxide production is also increased, which, it is speculated, has potential to form reactive oxygen species and oxidative stress. These metabolic interferences lead to death from multi-system organ failure. The organ failure is presumed to be from necrotic cell death, not apoptosis, since energy reserves have been too depleted for apoptosis ",0.6250,4,,,
+answerable-9936,1,dev,answerable,How many parts per million of antimony are estimated in the Earth's crust?,0.2 parts per million,9936,Antimony,42,"Occurrence
+
+The abundance of antimony in the Earth's crust is estimated at 0.2 parts per million, comparable to thallium at 0.5 parts per million and silver at 0.07 ppm. Even though this element is not abundant, it is found in more than 100 mineral species. Antimony is sometimes found natively (e.g. on Antimony Peak), but more frequently it is found in the sulfide stibnite (Sb2S3) which is the predominant ore mineral.
+
+Compounds
+
+Antimony compounds are often classified according to their oxidation state: Sb(III) and Sb(V). The +5 oxidation state is more common.",0.8571,5,,,
