@@ -43,7 +43,7 @@ def test_ask_returns_503_when_llm_needed_but_key_missing(main_module, monkeypatc
 
     class FakeCursor:
         def execute(self, *a, **k): pass
-        def fetchall(self): return [("Title", "Some passage text.")]
+        def fetchall(self): return [(1, "Title", "Some passage text.")]
         def close(self): pass
 
     class FakeConn:
@@ -57,3 +57,41 @@ def test_ask_returns_503_when_llm_needed_but_key_missing(main_module, monkeypatc
 
     assert response.status_code == 503
     assert "GROQ_API_KEY" in response.json()["detail"]
+
+
+def test_retrieve_sql_selects_id_title_content():
+    from rag_core import retrieve
+
+    executed = []
+
+    class RecordingCursor:
+        def execute(self, sql, params):
+            executed.append(sql)
+
+        def fetchall(self):
+            return []
+
+        def close(self):
+            pass
+
+    class RecordingConn:
+        def cursor(self):
+            return RecordingCursor()
+
+    class FakeVector(list):
+        def tolist(self):
+            return list(self)
+
+    class FakeEmbedding:
+        def encode(self, text):
+            return FakeVector([0.1, 0.2, 0.3])
+
+    class FakeReranker:
+        def predict(self, pairs):
+            return []
+
+    retrieve("q", None, RecordingConn(), FakeEmbedding(), FakeReranker())
+    sql = executed[0]
+    assert "id" in sql
+    assert "document_title" in sql
+    assert "content" in sql
