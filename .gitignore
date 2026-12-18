@@ -8,9 +8,11 @@
 # Python cache & virtual environment
 __pycache__/
 *.py[cod]
+.pytest_cache/
 venv/
 env/
 .venv/
+venv-*/
 
 # Cấu hình IDE & Editor
 .vscode/
