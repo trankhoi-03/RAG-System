@@ -9,6 +9,15 @@ from typing import Any, Optional
 RELEVANCE_THRESHOLD = 0.0
 CANDIDATE_LIMIT = 15
 FINAL_TOP_K = 3
+RERANKER_MODEL = "mixedbread-ai/mxbai-rerank-xsmall-v1"
+
+
+def load_reranker():
+    """Load the reranker in float32: the checkpoint is float16, which is ~17x slower on CPU."""
+    import torch
+    from sentence_transformers import CrossEncoder
+
+    return CrossEncoder(RERANKER_MODEL, model_kwargs={"dtype": torch.float32})
 
 
 @dataclass
