@@ -5,9 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-from sentence_transformers import SentenceTransformer, CrossEncoder
+from sentence_transformers import SentenceTransformer
 from openai import OpenAI
-from rag_core import retrieve
+from rag_core import load_reranker, retrieve
 
 load_dotenv()  # Load environment variables from .env file
 
@@ -72,7 +72,7 @@ async def load_models():
     global embedding_model, reranker_model
     print("Loading models (this may take a moment)...")
     embedding_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
-    reranker_model = CrossEncoder("mixedbread-ai/mxbai-rerank-xsmall-v1")
+    reranker_model = load_reranker()
     print("Models loaded successfully.")
 
 # 4. The Core RAG Endpoint
