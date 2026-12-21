@@ -25,14 +25,13 @@ if str(BACKEND_DIR) not in sys.path:
 
 _T_BACKEND_IMPORTS = time.perf_counter()
 from eval.db_guard import connect_eval_db  # noqa: E402
-from rag_core import retrieve  # noqa: E402
+from rag_core import load_reranker, retrieve  # noqa: E402
 _BACKEND_IMPORTS_MS = round((time.perf_counter() - _T_BACKEND_IMPORTS) * 1000.0, 1)
 
 EXCLUDED_IDS = {"answerable-10399"}
 QUESTIONS_CSV = REPO_ROOT / "docs" / "evaluation" / "questions_batch1.csv"
 DEFAULT_OUT = REPO_ROOT / "target" / "eval" / "latency_profile.json"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-RERANKER_MODEL = "mixedbread-ai/mxbai-rerank-xsmall-v1"
 _VECTOR_LITERAL = re.compile(r"'\[[^\]]*\]'::vector")
 
 
@@ -217,7 +216,7 @@ def main():
     print(f"before imports: {mem_before}", flush=True)
 
     t0 = time.perf_counter()
-    from sentence_transformers import CrossEncoder, SentenceTransformer
+    from sentence_transformers import SentenceTransformer
     import_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     import torch
     torch_info = {
@@ -232,7 +231,7 @@ def main():
     embedding_model = SentenceTransformer(EMBEDDING_MODEL)
     embedding_load_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     t0 = time.perf_counter()
-    reranker_model = CrossEncoder(RERANKER_MODEL)
+    reranker_model = load_reranker()
     reranker_load_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     model_load_ms = round(embedding_load_ms + reranker_load_ms, 1)
     mem_after_load = memory_snapshot()
