@@ -112,10 +112,11 @@ def llm_call(client, question, sources, variant_kwargs, label):
 
 def main():
     print("loading models (not timed; mirrors app startup)...")
-    from sentence_transformers import CrossEncoder, SentenceTransformer
+    from sentence_transformers import SentenceTransformer
+    from rag_core import load_reranker
     t0 = time.perf_counter()
     embedding_model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-    reranker_model = CrossEncoder("mixedbread-ai/mxbai-rerank-xsmall-v1")
+    reranker_model = load_reranker()
     print(f"model load: {ms(t0, time.perf_counter())} ms")
 
     conn = connect_eval_db()
