@@ -13,7 +13,7 @@
 
 # What this project does
 
-The project is a small Retrieval-Augmented Generation (RAG) pipeline for reading questions and answering them from a fixed Wikipedia sample.
+The project is a small Retrieval-Augmented Generation (RAG) pipeline for answering questions from a fixed Wikipedia sample.
 
 * Offline ingestion streams English Wikipedia articles, splits them into chunks, embeds each chunk, and stores it in PostgreSQL with pgvector.
 * Online retrieval embeds the question, searches the top 15 nearest chunks with pgvector (HNSW, cosine distance), reranks those 15 pairs with a local Cross-Encoder, keeps the best 3, and sends them as context to an LLM served by Groq.
@@ -121,13 +121,11 @@ Each document is divided into overlapping chunks using `RecursiveCharacterTextSp
 
 ## Why Metadata Filtering?
 
-If a `category` is supplied, PostgreSQL filters documents by category before vector similarity search:
+If a `category` is supplied, the query adds `WHERE category = %s` to the vector search. With pgvector's approximate HNSW index, filters are typically applied after the index scan, so a very selective filter can return fewer than 15 rows (iterative index scans can mitigate this and are not used here). In the bundled sample every chunk has the same category (`General Knowledge`), so this path has not been exercised against varied data.
 
 ```sql
 WHERE category = %s
 ```
-
-In the bundled sample every chunk has the same category (`General Knowledge`), so this filter has not been exercised against varied data (see Status and known limitations).
 
 ---
 
@@ -306,6 +304,19 @@ Open `http://localhost:5173`.
 
 ---
 
+# Tests
+
+`requirements-dev.txt` lists only the test dependencies (`pytest`, `httpx`); it does not include `requirements.txt`, so install both. From the `backend` directory, with the backend virtual environment active:
+
+```bash
+pip install -r requirements.txt -r ../requirements-dev.txt
+pytest -q
+```
+
+The suite has 18 offline tests. Database and network access are blocked during tests. The first run can take tens of seconds because of heavy imports.
+
+---
+
 # REST API
 
 ## POST `/ask`
@@ -322,6 +333,8 @@ Open `http://localhost:5173`.
 `category` is optional.
 
 ### Response
+
+Example response (illustrative; values are not a recorded output):
 
 ```json
 {
@@ -356,7 +369,7 @@ Open `http://localhost:5173`.
 * **One DB connection per request.** Each `/ask` request opens and closes its own PostgreSQL connection.
 * **Quickstart not verified end-to-end on a clean machine.** The steps above were exercised on the development machine; a fresh-machine run has not been done.
 * **Evaluation in progress.** No accuracy results are available yet.
-* **Demo and evaluation databases differ.** The demo database (`rag_system`) holds an older, partial corpus of 8,000 chunks over 139 titles. The evaluation database (`rag_eval`) holds the pinned 1,000-article corpus described in `docs/evaluation/CORPUS.md`. Results from one do not transfer to the other.
+* **Evaluation corpus vs. local demo.** The evaluation scripts only target a separate database, `rag_eval`, which holds the pinned 1,000-article corpus described in `docs/evaluation/CORPUS.md`. The author's local demo database holds a different, smaller corpus, so evaluation results apply only to `rag_eval`.
 
 ---
 
