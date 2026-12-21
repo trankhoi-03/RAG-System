@@ -7,10 +7,10 @@ returns id so ids can be compared. That is the only deviation; it does not chang
 import sys
 import time
 
-from sentence_transformers import CrossEncoder, SentenceTransformer
+from sentence_transformers import SentenceTransformer
 
 from eval.db_guard import connect_eval_db
-from rag_core import retrieve
+from rag_core import load_reranker, retrieve
 
 QUESTIONS = [
     "What is the capital of France?",
@@ -73,7 +73,7 @@ def old_retrieval(question, category, conn, embedding_model, reranker_model):
 
 def main():
     embedding_model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-    reranker_model = CrossEncoder("mixedbread-ai/mxbai-rerank-xsmall-v1")
+    reranker_model = load_reranker()
     conn = connect_eval_db()
     conn.set_session(readonly=True, autocommit=True)
 
