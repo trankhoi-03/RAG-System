@@ -1,65 +1,27 @@
 # Enterprise Knowledge Explorer
 
-> A production-grade **Retrieval-Augmented Generation (RAG)** system designed for scalable knowledge retrieval. The system combines **PostgreSQL + pgvector**, **Cross-Encoder reranking**, and **deterministic LLM prompting** to deliver high-precision responses while minimizing hallucinations.
+> A RAG demo over a 1,000-article English Wikipedia slice (PostgreSQL + pgvector HNSW, Sentence-BERT embeddings, a local Cross-Encoder reranker, and an LLM served by Groq).
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
-![pgvector](https://img.shields.io/badge/pgvector-Vector%20Search-orange)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17.7-blue)
+![pgvector](https://img.shields.io/badge/pgvector-0.8.1-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-# Highlights
+# What this project does
 
-* Production-style Retrieval-Augmented Generation (RAG) architecture
-* Memory-safe streaming ingestion for large-scale datasets
-* PostgreSQL + pgvector vector database
-* Database-level metadata filtering
-* Cross-Encoder reranking for high-precision retrieval
-* Deterministic LLM prompting with hallucination guardrails
-* Modular FastAPI + React architecture
+The project is a small Retrieval-Augmented Generation (RAG) pipeline for answering questions from a fixed Wikipedia sample.
 
----
-
-# Demo
-
-> 🚧 Architecture diagram and UI screenshots are currently being prepared.
-
-The application currently supports:
-
-* Semantic document retrieval
-* Metadata-aware search
-* Cross-Encoder reranking
-* LLM-powered answer generation
-* Source attribution
-* REST API integration
-
----
-
-# Why This Project?
-
-Traditional RAG systems frequently rely solely on semantic vector search, which often retrieves documents that are semantically similar but not necessarily the most relevant.
-
-This project explores how modern production RAG systems improve retrieval quality through a multi-stage retrieval pipeline. Rather than depending exclusively on embedding similarity, the system combines:
-
-* Offline document preprocessing
-* Metadata-aware filtering
-* Approximate nearest neighbor search
-* Cross-Encoder reranking
-* Deterministic LLM prompting
-
-The objective is to improve retrieval precision while maintaining low query latency and reducing hallucinated responses.
+* Offline ingestion streams English Wikipedia articles, splits them into chunks, embeds each chunk, and stores it in PostgreSQL with pgvector.
+* Online retrieval embeds the question, searches the top 15 nearest chunks with pgvector (HNSW, cosine distance), reranks those 15 pairs with a local Cross-Encoder, keeps the best 3, and sends them as context to an LLM served by Groq.
+* The API returns the generated answer together with the retrieved sources and their relevance scores.
 
 ---
 
 # System Architecture
-
-The system follows a decoupled architecture consisting of two independent pipelines:
-
-1. **Offline Ingestion Pipeline**
-2. **Online Retrieval Pipeline**
 
 ```mermaid
 flowchart LR
@@ -77,7 +39,7 @@ D
 -->E[(PostgreSQL + pgvector)]
 
 User
--->F[Metadata Filter]
+-->F[Optional category filter]
 
 F
 -->G[Vector Search]
@@ -86,13 +48,11 @@ G
 -->H[Cross Encoder Reranker]
 
 H
--->I[LLaMA 3 8B]
+-->I[LLM served by Groq]
 
 I
 -->J[Final Answer]
 ```
-
-Separating offline preprocessing from online inference allows the system to perform computationally expensive embedding generation only once while keeping query execution lightweight and responsive.
 
 ---
 
@@ -102,25 +62,25 @@ Separating offline preprocessing from online inference allows the system to perf
 User Question
       │
       ▼
-Metadata Filtering
+Optional category filter
       │
       ▼
-Top-15 Vector Search
+Top-15 vector search
       │
       ▼
-Cross-Encoder Reranking
+Cross-Encoder reranking
       │
       ▼
-Relevant Context Selection
+Top-3 context selection
       │
       ▼
-Prompt Assembly
+Prompt assembly
       │
       ▼
-LLaMA 3 8B
+LLM served by Groq
       │
       ▼
-Final Response
+Final response + sources
 ```
 
 ---
@@ -129,12 +89,11 @@ Final Response
 
 ## Why PostgreSQL + pgvector?
 
-Instead of relying on dedicated vector databases such as ChromaDB or FAISS, PostgreSQL was selected because it provides:
+Instead of relying on dedicated vector databases such as ChromaDB or FAISS, PostgreSQL is used because it provides:
 
 * ACID-compliant storage
 * SQL querying capabilities
 * Metadata filtering
-* Easier production deployment
 * Mature indexing support through pgvector
 
 This allows structured filtering and vector search to coexist within a single database.
@@ -153,24 +112,20 @@ Using Hugging Face Dataset Streaming (`streaming=True`) enables the system to pr
 
 Large documents exceed transformer token limits.
 
-Each document is divided into overlapping chunks using:
+Each document is divided into overlapping chunks using `RecursiveCharacterTextSplitter`:
 
-* Chunk Size: **800**
-* Chunk Overlap: **100**
-
-This preserves contextual continuity while maintaining embedding quality.
+* Chunk size: **800** characters
+* Chunk overlap: **100** characters
 
 ---
 
 ## Why Metadata Filtering?
 
-Before vector similarity search, PostgreSQL filters documents by category:
+If a `category` is supplied, the query adds `WHERE category = %s` to the vector search. With pgvector's approximate HNSW index, filters are typically applied after the index scan, so a very selective filter can return fewer than 15 rows (iterative index scans can mitigate this and are not used here). In the bundled sample every chunk has the same category (`General Knowledge`), so this path has not been exercised against varied data.
 
 ```sql
 WHERE category = %s
 ```
-
-Filtering first dramatically reduces the number of vectors that must participate in cosine similarity computation, improving retrieval latency.
 
 ---
 
@@ -178,29 +133,19 @@ Filtering first dramatically reduces the number of vectors that must participate
 
 Embedding similarity provides efficient candidate retrieval but does not always produce the most relevant ranking.
 
-A local Cross-Encoder (`mixedbread-ai/mxbai-rerank-xsmall-v1`) independently evaluates each:
+A local Cross-Encoder (`mixedbread-ai/mxbai-rerank-xsmall-v1`) evaluates each `(query, document)` pair and produces an absolute relevance score (sigmoid output in `(0, 1)`). The top 3 scored pairs are forwarded to the LLM.
 
-```
-(Query, Document)
-```
-
-pair to generate an absolute relevance score.
-
-Only documents exceeding the configured relevance threshold are forwarded to the language model.
+The reranker is loaded explicitly in `float32` (see Performance notes).
 
 ---
 
-## Why Deterministic Prompting?
+## Prompting and refusal behaviour
 
-Large language models may hallucinate when supplied with weak or irrelevant context.
+The LLM is called with a system prompt that tells it to answer using only the supplied context, with `temperature=0.0`. Each response also includes the retrieved sources with their reranker scores.
 
-To improve reliability, the system uses:
+The effectiveness of this at reducing fabricated answers **has not been evaluated**.
 
-* Temperature = 0
-* Strict prompt instructions
-* Explicit fallback behavior
-
-If no document passes the reranking threshold, the assistant returns an informative fallback response instead of generating unsupported information.
+`RELEVANCE_THRESHOLD = 0.0` is currently **not an effective refusal mechanism**: the reranker score is a sigmoid and is therefore always `> 0`, and the database always returns 15 candidates, so no document is ever filtered out on score. The code paths that return a fallback when no document passes the threshold exist but do not trigger with the current threshold. Calibrating a meaningful threshold is ongoing work.
 
 ---
 
@@ -210,36 +155,40 @@ The offline pipeline prepares the knowledge base before user queries are served.
 
 ### Streaming Dataset
 
-Wikipedia articles are streamed directly from Hugging Face datasets.
+Wikipedia articles are streamed from Hugging Face datasets. The source is pinned so a run can be reproduced:
+
+| Field    | Value                                        |
+| -------- | -------------------------------------------- |
+| Dataset  | `wikimedia/wikipedia`                        |
+| Config   | `20231101.en`                                |
+| Revision | `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`  |
+
+Progress is recorded per article batch in the `ingest_progress` table, so an interrupted run resumes instead of starting over.
 
 ### Document Chunking
 
-Each article is divided into overlapping chunks using `RecursiveCharacterTextSplitter`.
+Each article is divided into overlapping chunks using `RecursiveCharacterTextSplitter` (`chunk_size=800`, `chunk_overlap=100`).
 
 ### Embedding Generation
 
-Each chunk is encoded using:
-
-```
-sentence-transformers/all-MiniLM-L6-v2
-```
+Each chunk is encoded with `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions).
 
 ### Bulk Database Insertion
 
-Embeddings are inserted into PostgreSQL using `execute_values`, significantly reducing insertion overhead compared to row-by-row operations.
+Chunks and embeddings are inserted into PostgreSQL using `execute_values`.
 
 ---
 
 # Online Retrieval Pipeline
 
-When a user submits a question:
+When a user submits a question (`POST /ask`):
 
-1. Metadata filtering narrows the search space.
-2. PostgreSQL retrieves the Top-15 nearest vectors.
-3. Cross-Encoder reranks retrieved candidates.
-4. Only highly relevant contexts are selected.
-5. LLaMA 3 generates the final answer using deterministic prompting.
-6. Retrieved sources are returned alongside the generated response.
+1. The question is embedded with `sentence-transformers/all-MiniLM-L6-v2`.
+2. PostgreSQL retrieves the 15 nearest chunks (`ORDER BY embedding <=> query LIMIT 15`), optionally filtered by `category`.
+3. The Cross-Encoder reranks the 15 `(question, chunk)` pairs.
+4. The top 3 chunks are kept.
+5. The chunks are passed as context to the LLM served by Groq.
+6. The answer is returned together with the sources and their scores.
 
 ---
 
@@ -249,13 +198,22 @@ When a user submits a question:
 | -------------------- | -------------------------------------- |
 | Backend              | FastAPI, Uvicorn                       |
 | Frontend             | React, Vite                            |
-| Programming Language | Python                                 |
-| Database             | PostgreSQL 17                          |
-| Vector Search        | pgvector                               |
+| Language             | Python 3.12                            |
+| Database             | PostgreSQL 17.7 + pgvector 0.8.1       |
+| Vector Search        | pgvector HNSW (cosine distance)        |
 | Embedding Model      | sentence-transformers/all-MiniLM-L6-v2 |
 | Reranker             | mixedbread-ai/mxbai-rerank-xsmall-v1   |
-| LLM                  | LLaMA 3 8B                             |
-| Inference Provider   | Groq SDK                               |
+| LLM                  | Configured via `LLM_MODEL` (Groq API)  |
+
+---
+
+# LLM configuration
+
+The answer model is read from the `LLM_MODEL` environment variable and served through the Groq API (`GROQ_API_KEY`).
+
+The default value in the code is `llama-3.1-8b-instant`. That default may no longer be served by Groq (it returned HTTP 404 when tried), so **set `LLM_MODEL` explicitly** in `backend/.env`. This repository was developed and tested with `qwen/qwen3.8-27b`. Use a model that your Groq account can access.
+
+The default in the code has not been changed.
 
 ---
 
@@ -263,91 +221,64 @@ When a user submits a question:
 
 ```
 RAG/
-│
 ├── backend/
-│   ├── main.py
-│   ├── ingest.py
+│   ├── main.py              # FastAPI app, POST /ask
+│   ├── rag_core.py          # retrieval path: embed -> HNSW -> rerank -> top-3
+│   ├── ingest.py            # offline Wikipedia ingestion
+│   ├── schema.sql           # document_chunks + ingest_progress tables + HNSW index
 │   ├── requirements.txt
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
+│   ├── Dockerfile           # not yet verified
+│   ├── .env.example
+│   ├── eval/                # evaluation and latency tooling (read-only on rag_eval)
+│   └── tests/               # pytest suite (network blocked)
+├── docker-compose.yml       # not yet verified
+├── docs/
+│   └── evaluation/          # CORPUS.md, question sets
+├── frontend/                # React + Vite UI
+├── requirements-dev.txt     # pytest, httpx
+├── LICENSE
 └── README.md
 ```
 
 ---
 
-# Installation
+# Quickstart (without Docker)
 
-## 1. Initialize PostgreSQL
+Prerequisites: PostgreSQL 17 with the pgvector extension (tested with PostgreSQL 17.7 and pgvector 0.8.1), Python 3.12, Node.js.
 
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
+## 1. Initialize the database
 
-CREATE TABLE document_chunks (
-    id SERIAL PRIMARY KEY,
-    document_title VARCHAR(255) NOT NULL,
-    content TEXT NOT NULL,
-    embedding VECTOR(384),
-    category VARCHAR(50),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX ON document_chunks
-USING hnsw (embedding vector_cosine_ops);
-```
-
----
-
-## 2. Backend Setup
-
-Clone the repository:
+Create a database and apply the schema:
 
 ```bash
-git clone <repository-url>
-
-cd RAG/backend
+psql -U <user> -d <db> -f backend/schema.sql
 ```
 
-Create a virtual environment:
+## 2. Backend
 
 ```bash
+cd backend
 python -m venv venv
-```
-
-Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Linux/macOS:
-
-```bash
-source venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
+# Windows: venv\Scripts\activate
+# Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
 Configure:
 
-* Database credentials
-* Groq API Key
-* Environment variables
+```bash
+cp .env.example .env
+```
 
-Run offline ingestion:
+Fill in `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `GROQ_API_KEY`, and `LLM_MODEL` in `backend/.env`.
+
+Ingest the Wikipedia sample (streams the first 1000 articles of `wikimedia/wikipedia` `20231101.en`). **This step needs network access to Hugging Face.** Re-running requires `--reset`, which truncates `document_chunks` and `ingest_progress` first:
 
 ```bash
-python ingest.py
+python ingest.py --limit 1000
 ```
+
+To keep progress lines visible when output is redirected to a log file, set `PYTHONUNBUFFERED=1` (Windows PowerShell: `$env:PYTHONUNBUFFERED=1`; Git Bash/Linux/macOS: `PYTHONUNBUFFERED=1 python ingest.py --limit 1000 > ingest.log 2>&1`).
 
 Start the API:
 
@@ -355,23 +286,34 @@ Start the API:
 uvicorn main:app --reload
 ```
 
----
+`POST /ask` needs a valid `GROQ_API_KEY` and a `LLM_MODEL` your Groq account can access.
 
-## 3. Frontend Setup
+## 3. Frontend
 
 ```bash
 cd frontend
-
 npm install
-
 npm run dev
 ```
 
-Open:
+Open `http://localhost:5173`.
 
+## Docker (untested)
+
+`docker-compose.yml` and `backend/Dockerfile` are included but not yet verified.
+
+---
+
+# Tests
+
+`requirements-dev.txt` lists only the test dependencies (`pytest`, `httpx`); it does not include `requirements.txt`, so install both. From the `backend` directory, with the backend virtual environment active:
+
+```bash
+pip install -r requirements.txt -r ../requirements-dev.txt
+pytest -q
 ```
-http://localhost:5173
-```
+
+The suite has 18 offline tests. Database and network access are blocked during tests. The first run can take tens of seconds because of heavy imports.
 
 ---
 
@@ -388,7 +330,11 @@ http://localhost:5173
 }
 ```
 
+`category` is optional.
+
 ### Response
+
+Example response (illustrative; values are not a recorded output):
 
 ```json
 {
@@ -405,73 +351,58 @@ http://localhost:5173
 
 ---
 
-# Performance Optimizations
+# Performance notes
 
-The system incorporates several optimizations to improve scalability and retrieval quality:
+* The reranker is loaded explicitly in `float32`. Its checkpoint is stored in `float16`, and `float16` inference on CPU measured ~17x slower in a single-question benchmark (15 pairs): 29 s vs 1.65 s.
+* These measurements were taken on a CPU-only laptop with 4 cores and 8 GB RAM.
+* Scores differ negligibly between `float16` and `float32` (max abs diff 0.0006 on 75 pairs from 5 dev questions), with identical rankings and top-3 results.
+* Median retrieval latency is about 2.1 s (query embedding + HNSW search + cross-encoder rerank of 15 candidates; 15 measurements = 5 dev questions x 3 runs; CPU-only 4-core laptop, 8 GB RAM; excludes the LLM call).
 
-* Memory-safe streaming ingestion
-* Bulk vector insertion
-* HNSW approximate nearest neighbor indexing
-* Database-level metadata filtering
-* Cross-Encoder reranking
-* Deterministic prompt engineering
-* Local embedding generation
+---
+
+# Status and known limitations
+
+* **Corpus is a narrow slice.** The sample is the first 1,000 articles in dump order, not a random sample. 916 of the 1,000 titles begin with "A", so retrieval quality on other topics is untested.
+* **Single category.** Every chunk is tagged `General Knowledge`, so the metadata filter has not been verified against varied data.
+* **Very short chunks / heading noise.** Many chunks are just section headings (about 1,511 chunks are shorter than 50 characters); they carry little content.
+* **Blocking handler.** `/ask` is declared `async` but calls blocking code (embedding, DB, reranker, LLM), so concurrency is poor.
+* **One DB connection per request.** Each `/ask` request opens and closes its own PostgreSQL connection.
+* **Quickstart not verified end-to-end on a clean machine.** The steps above were exercised on the development machine; a fresh-machine run has not been done.
+* **Evaluation in progress.** No accuracy results are available yet.
+* **Evaluation corpus vs. local demo.** The evaluation scripts only target a separate database, `rag_eval`, which holds the pinned 1,000-article corpus described in `docs/evaluation/CORPUS.md`. The author's local demo database holds a different, smaller corpus, so evaluation results apply only to `rag_eval`.
 
 ---
 
 # Future Improvements
 
-Planned enhancements include:
-
-* Hybrid Retrieval (BM25 + Dense Retrieval)
-* Query Expansion
-* Multi-vector Retrieval
-* Multi-document upload
-* Authentication & Authorization
-* Redis caching
-* Docker & Docker Compose
-* Kubernetes deployment
-* CI/CD pipeline
-* Monitoring with Prometheus & Grafana
+* Calibrate the reranker relevance threshold so low-relevance context can be refused
+* Hybrid retrieval (BM25 + dense retrieval)
+* Query expansion
 * Conversation memory
 * Streaming response generation
+* Authentication and authorization
+* Verified Docker setup
+* CI/CD pipeline and monitoring
 
 ---
 
-# What I Learned
+# Data source and attribution
 
-This project provided practical experience in:
-
-* Retrieval-Augmented Generation (RAG)
-* Vector databases
-* PostgreSQL optimization
-* Semantic search
-* Cross-Encoder reranking
-* Transformer embedding models
-* Prompt engineering
-* FastAPI backend development
-* React frontend development
-* Production-oriented system architecture
+The sample corpus is the first 1,000 articles of `wikimedia/wikipedia`, config `20231101.en`, revision `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`. The article text comes from English Wikipedia and is licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 
 ---
 
 # License
 
-This project is released under the MIT License.
+This project is released under the MIT License (see `LICENSE`).
 
 ---
 
 # Acknowledgements
 
-This project utilizes several outstanding open-source technologies:
-
-* Hugging Face Transformers
+* Hugging Face Transformers and Datasets
 * Sentence Transformers
-* PostgreSQL
-* pgvector
+* PostgreSQL and pgvector
 * FastAPI
 * React
 * Groq
-* LLaMA 3
-
-Their contributions to the open-source ecosystem have made this project possible.

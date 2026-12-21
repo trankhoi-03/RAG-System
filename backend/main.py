@@ -5,8 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-from sentence_transformers import SentenceTransformer, CrossEncoder
+from sentence_transformers import SentenceTransformer
 from openai import OpenAI
+from rag_core import load_reranker, retrieve
 
 load_dotenv()  # Load environment variables from .env file
 
@@ -20,10 +21,23 @@ DB_CONFIG = {
 }
 
 LLM_API_KEY = os.getenv("GROQ_API_KEY")
-client = OpenAI(
-    api_key=LLM_API_KEY,
-    base_url="https://api.groq.com/openai/v1"
-)
+LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.1-8b-instant")
+_llm_client = None
+
+def get_llm_client():
+    """Create the Groq (OpenAI-compatible) client on first use, so the app can import without a key."""
+    global _llm_client
+    if _llm_client is None:
+        if not LLM_API_KEY:
+            raise HTTPException(
+                status_code=503,
+                detail="LLM is not configured: GROQ_API_KEY is missing on the server."
+            )
+        _llm_client = OpenAI(
+            api_key=LLM_API_KEY,
+            base_url="https://api.groq.com/openai/v1"
+        )
+    return _llm_client
 
 app = FastAPI(title="Enterprise RAG API", version="1.0")
 
@@ -58,66 +72,26 @@ async def load_models():
     global embedding_model, reranker_model
     print("Loading models (this may take a moment)...")
     embedding_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
-    reranker_model = CrossEncoder("mixedbread-ai/mxbai-rerank-xsmall-v1")
+    reranker_model = load_reranker()
     print("Models loaded successfully.")
 
 # 4. The Core RAG Endpoint
 @app.post("/ask", response_model=QueryResponse)
 async def ask_question(request: QueryRequest):
     try:
-        # Step A: Convert user question to vector
-        query_vector = embedding_model.encode(request.question).tolist()
-        
+        # Steps A-C (embed, candidate search, rerank, threshold, top-3) live in rag_core.retrieve
         conn = psycopg2.connect(**DB_CONFIG)
-        cur = conn.cursor()
-        
-        # Step B: Dynamic SQL based on Metadata Routing
-        if request.category and request.category.strip() != "":
-            cur.execute(
-                """
-                SELECT document_title, content 
-                FROM document_chunks 
-                WHERE category = %s
-                ORDER BY embedding <=> %s::vector 
-                LIMIT 15; 
-                """,
-                (request.category, str(query_vector)) 
-            )
-        else:
-            cur.execute(
-                """
-                SELECT document_title, content 
-                FROM document_chunks 
-                ORDER BY embedding <=> %s::vector 
-                LIMIT 15; 
-                """,
-                (str(query_vector),) 
-            )
-            
-        initial_results = cur.fetchall()
-        cur.close()
-        conn.close()
-        
-        if not initial_results:
+        try:
+            retrieval = retrieve(request.question, request.category, conn, embedding_model, reranker_model)
+        finally:
+            conn.close()
+
+        if retrieval.candidate_count == 0:
             return QueryResponse(answer="I could not find relevant information in the specified category.", sources=[])
-            
-        # Step C: Cross-Encoder Reranking
-        sentence_pairs = [[request.question, row[1]] for row in initial_results]
-        scores = reranker_model.predict(sentence_pairs)
-        
-        scored_results = []
-        for i in range(len(initial_results)):
-            scored_results.append({
-                "title": initial_results[i][0],
-                "content": initial_results[i][1],
-                "score": float(scores[i])
-            })
-            
-        scored_results.sort(key=lambda x: x["score"], reverse=True)
-        
-        RELEVANCE_THRESHOLD = 0.0 
-        final_chunks = [res for res in scored_results if res["score"] > RELEVANCE_THRESHOLD][:3]
-        
+
+        final_chunks = [{"title": c["title"], "content": c["content"], "score": c["score"]}
+                        for c in retrieval.chunks]
+
         if not final_chunks:
             return QueryResponse(
                 answer="Retrieved documents did not meet the relevance threshold.",
@@ -142,8 +116,8 @@ async def ask_question(request: QueryRequest):
             f"\n\nContext:\n{context_string}"
         )
         
-        completion = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+        completion = get_llm_client().chat.completions.create(
+            model=LLM_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": request.question}
@@ -158,5 +132,7 @@ async def ask_question(request: QueryRequest):
             sources=sources
         )
         
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

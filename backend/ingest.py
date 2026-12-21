@@ -1,5 +1,9 @@
-import psycopg2
+import argparse
 import os
+import sys
+import time
+
+import psycopg2
 from dotenv import load_dotenv
 from psycopg2.extras import execute_values
 from datasets import load_dataset
@@ -17,22 +21,11 @@ DB_CONFIG = {
     "port": os.getenv("DB_PORT", "5433")
 }
 
-# 2. Initialize the Embedding Model
-print("Loading embedding model...")
-model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
-
-
-# 3. Stream Dataset from Hugging Face
-print("Streaming Wikipedia dataset...")
-wiki_stream = load_dataset(
-    "wikipedia", 
-    "20220301.en", 
-    split="train", 
-    streaming=True, 
-    trust_remote_code=True
-)
-
-wiki_data = wiki_stream.take(1000)
+# Pinned data source. Changing any of these starts a separately tracked ingest.
+DATASET_NAME = "wikimedia/wikipedia"
+DATASET_CONFIG = "20231101.en"
+DATASET_REVISION = "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 # 4. Text Chunking Configuration
 text_splitter = RecursiveCharacterTextSplitter(
@@ -41,67 +34,76 @@ text_splitter = RecursiveCharacterTextSplitter(
 )
 
 # 5. Batch Processing Setup
-BATCH_SIZE = 250  
-records_to_process = []
+BATCH_SIZE = 250
 category_tag = "General Knowledge"
 
-try:
-    conn = psycopg2.connect(**DB_CONFIG)
-    cur = conn.cursor()
+PROGRESS_DDL = """
+CREATE TABLE IF NOT EXISTS ingest_progress (
+    dataset TEXT NOT NULL,
+    config TEXT NOT NULL,
+    revision TEXT NOT NULL,
+    articles_done INTEGER NOT NULL DEFAULT 0,
+    chunks_done INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (dataset, config, revision)
+);
+"""
 
-    cur.execute("ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS category VARCHAR(50);")
-    conn.commit()
 
-    print("Starting batch ingestion...")
-    total_inserted = 0
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Ingest Wikipedia articles into the document_chunks table (resumable)."
+    )
+    parser.add_argument(
+        "--limit", type=int, default=1000,
+        help="Total number of articles to ingest from the start of the dataset (default: 1000)."
+    )
+    parser.add_argument(
+        "--reset", action="store_true",
+        help="TRUNCATE document_chunks and ingest_progress before ingesting. Without this flag, "
+             "an interrupted ingest of the same dataset revision resumes; a non-empty table "
+             "with no matching progress record aborts."
+    )
+    args = parser.parse_args()
+    if args.limit < 1:
+        parser.error("--limit must be at least 1")
+    return args
 
-    for article in wiki_data:
-        title = article['title']
-        text = article['text']
-        
-        chunks = text_splitter.split_text(text)
-        
-        for chunk in chunks:
-            # Store the raw text data first
-            records_to_process.append((title, chunk, category_tag))
-            
-            if len(records_to_process) >= BATCH_SIZE:
-                # Extract just the text chunks for bulk embedding
-                texts_to_embed = [rec[1] for rec in records_to_process]
-                
-                # Encode the entire batch simultaneously (Massive speedup)
-                print(f"Embedding batch of {BATCH_SIZE} chunks...")
-                embeddings = model.encode(texts_to_embed).tolist()
-                
-                # Combine the original data with the new embeddings
-                final_batch = [
-                    (rec[0], rec[1], emb, rec[2]) 
-                    for rec, emb in zip(records_to_process, embeddings)
-                ]
-                
-                # Bulk insert into PostgreSQL using execute_values
-                execute_values(
-                    cur,
-                    """
-                    INSERT INTO document_chunks (document_title, content, embedding, category)
-                    VALUES %s
-                    """,
-                    final_batch
-                )
-                conn.commit()
-                total_inserted += len(final_batch)
-                print(f"Total chunks inserted so far: {total_inserted}")
-                
-                # Reset the batch list
-                records_to_process = []
 
-    if records_to_process:
-        texts_to_embed = [rec[1] for rec in records_to_process]
-        embeddings = model.encode(texts_to_embed).tolist()
+def get_progress(cur):
+    cur.execute(
+        "SELECT articles_done, chunks_done FROM ingest_progress "
+        "WHERE dataset = %s AND config = %s AND revision = %s",
+        (DATASET_NAME, DATASET_CONFIG, DATASET_REVISION)
+    )
+    return cur.fetchone()
+
+
+def set_progress(cur, articles_done, chunks_done):
+    cur.execute(
+        """
+        INSERT INTO ingest_progress (dataset, config, revision, articles_done, chunks_done, updated_at)
+        VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+        ON CONFLICT (dataset, config, revision) DO UPDATE SET
+            articles_done = EXCLUDED.articles_done,
+            chunks_done = EXCLUDED.chunks_done,
+            updated_at = EXCLUDED.updated_at
+        """,
+        (DATASET_NAME, DATASET_CONFIG, DATASET_REVISION, articles_done, chunks_done)
+    )
+
+
+def flush_batch(conn, cur, model, records, articles_done, chunks_done):
+    """Embed and insert buffered chunks, then advance progress, in one transaction."""
+    inserted = 0
+    if records:
+        # Encode the entire batch simultaneously (Massive speedup)
+        embeddings = model.encode([rec[1] for rec in records]).tolist()
         final_batch = [
-            (rec[0], rec[1], emb, rec[2]) 
-            for rec, emb in zip(records_to_process, embeddings)
+            (rec[0], rec[1], emb, rec[2])
+            for rec, emb in zip(records, embeddings)
         ]
+        # Bulk insert into PostgreSQL using execute_values
         execute_values(
             cur,
             """
@@ -110,13 +112,131 @@ try:
             """,
             final_batch
         )
+        inserted = len(final_batch)
+    set_progress(cur, articles_done, chunks_done + inserted)
+    conn.commit()
+    return inserted
+
+
+def main():
+    args = parse_args()
+
+    conn = None
+    cur = None
+    try:
+        conn = psycopg2.connect(**DB_CONFIG)
+        cur = conn.cursor()
+
+        cur.execute("SELECT current_database()")
+        print(f"Target database: {cur.fetchone()[0]}")
+        print(f"Source: {DATASET_NAME} {DATASET_CONFIG} @ {DATASET_REVISION}")
+
+        cur.execute("ALTER TABLE document_chunks ADD COLUMN IF NOT EXISTS category VARCHAR(50);")
+        cur.execute(PROGRESS_DDL)
         conn.commit()
-        total_inserted += len(final_batch)
 
-    print(f"Ingestion pipeline completed successfully! Total chunks indexed: {total_inserted}")
+        cur.execute("SELECT COUNT(*) FROM document_chunks;")
+        existing_rows = cur.fetchone()[0]
+        progress = get_progress(cur)
 
-except Exception as e:
-    print(f"An error occurred: {e}")
-finally:
-    if 'cur' in locals(): cur.close()
-    if 'conn' in locals(): conn.close()
+        if args.reset:
+            cur.execute("TRUNCATE document_chunks, ingest_progress;")
+            conn.commit()
+            print(f"--reset: truncated document_chunks ({existing_rows} rows removed).")
+            start_articles, start_chunks = 0, 0
+        elif existing_rows == 0:
+            start_articles, start_chunks = 0, 0
+        elif progress is None:
+            print(
+                f"Aborting: document_chunks already contains {existing_rows} rows, but there is no "
+                "ingest_progress record for this dataset revision. Appending would create duplicates. "
+                "Re-run with --reset to start clean."
+            )
+            return 1
+        else:
+            start_articles, start_chunks = progress
+            if start_chunks != existing_rows:
+                print(
+                    f"Aborting: progress record says {start_chunks} chunks but document_chunks has "
+                    f"{existing_rows} rows. Re-run with --reset to start clean."
+                )
+                return 1
+            if start_articles >= args.limit:
+                print(f"Already complete: {start_articles} articles ingested. Use --reset to re-ingest.")
+                return 0
+            print(f"Resuming: {start_articles} articles / {start_chunks} chunks already committed.")
+
+        if existing_rows == 0 or args.reset:
+            set_progress(cur, 0, 0)
+            conn.commit()
+
+        # 2. Initialize the Embedding Model
+        print("Loading embedding model...")
+        model = SentenceTransformer(EMBEDDING_MODEL)
+        embedding_dim = model.get_sentence_embedding_dimension()
+        print(f"Embedding model: {EMBEDDING_MODEL} (dim {embedding_dim})")
+
+        # 3. Stream Dataset from Hugging Face (parquet-based, pinned revision)
+        print("Streaming Wikipedia dataset...")
+        wiki_stream = load_dataset(
+            DATASET_NAME,
+            DATASET_CONFIG,
+            split="train",
+            streaming=True,
+            revision=DATASET_REVISION,
+        )
+        remaining = args.limit - start_articles
+        articles = wiki_stream.skip(start_articles).take(remaining) if start_articles else wiki_stream.take(remaining)
+
+        print(f"Starting batch ingestion: articles {start_articles + 1}..{args.limit}")
+        t0 = time.time()
+        articles_done = start_articles
+        chunks_done = start_chunks
+        inserted_this_run = 0
+        records_to_process = []
+
+        for article in articles:
+            for chunk in text_splitter.split_text(article['text']):
+                # Store the raw text data first
+                records_to_process.append((article['title'], chunk, category_tag))
+            articles_done += 1
+
+            # Flush only at article boundaries so progress never points mid-article.
+            if len(records_to_process) >= BATCH_SIZE:
+                n = flush_batch(conn, cur, model, records_to_process, articles_done, chunks_done)
+                chunks_done += n
+                inserted_this_run += n
+                records_to_process = []
+                elapsed = time.time() - t0
+                print(
+                    f"articles {articles_done}/{args.limit} | chunks {chunks_done} | "
+                    f"{inserted_this_run / elapsed:.1f} chunks/s | elapsed {elapsed:.0f}s"
+                )
+
+        # Final flush (also records the last article count, even if no chunks are pending).
+        n = flush_batch(conn, cur, model, records_to_process, articles_done, chunks_done)
+        chunks_done += n
+        inserted_this_run += n
+
+        elapsed = time.time() - t0
+        rate = inserted_this_run / elapsed if elapsed > 0 else 0.0
+        print(
+            f"Ingestion completed: {articles_done} articles, {chunks_done} chunks total "
+            f"({inserted_this_run} this run) in {elapsed:.1f}s ({rate:.1f} chunks/s)."
+        )
+        return 0
+
+    except Exception as e:
+        if conn is not None:
+            conn.rollback()
+        print(f"An error occurred: {e}")
+        return 1
+    finally:
+        if cur is not None:
+            cur.close()
+        if conn is not None:
+            conn.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

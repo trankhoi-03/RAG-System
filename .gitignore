@@ -1,15 +1,18 @@
 # Biến môi trường
 .env
 .env.*
+!.env.example
 **/.env
 *.env
 
 # Python cache & virtual environment
 __pycache__/
 *.py[cod]
+.pytest_cache/
 venv/
 env/
 .venv/
+venv-*/
 
 # Cấu hình IDE & Editor
 .vscode/
@@ -24,3 +27,8 @@ frontend/build/
 
 backend/data/
 backend/docs/
+# Evaluation: on-disk LLM response cache (never commit)
+backend/eval/.llm_cache/
+
+# Evaluation: rate-limit log (local only)
+target/
