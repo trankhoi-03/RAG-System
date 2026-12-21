@@ -461,6 +461,12 @@ The system incorporates several optimizations to improve scalability and retriev
 * Deterministic prompt engineering
 * Local embedding generation
 
+## Performance notes
+
+* The reranker is loaded explicitly in `float32`. Its checkpoint is stored in `float16`, and `float16` inference on CPU measured ~17x slower (29 s vs 1.65 s for 15 pairs).
+* These measurements were taken on a CPU-only laptop with 4 cores and 8 GB RAM.
+* Scores differ negligibly between `float16` and `float32` (max abs diff < 0.001), with identical rankings and top-3 results.
+
 ---
 
 # Known Limitations
